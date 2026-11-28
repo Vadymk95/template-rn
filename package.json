@@ -57,7 +57,7 @@
         "verify:iter:inner": "node scripts/check-hooks.mjs && npm run lint:oxlint && npm run typecheck && node scripts/lint-changed.mjs && node scripts/check-test-siblings.mjs --changed && node scripts/format-changed.mjs && node scripts/docs-trigger.mjs && node scripts/iterate-tests.mjs && node scripts/mutation-scope.test.mjs",
         "verify:ci:inner": "npm run audit:gate && npm run lock:age && npm run verify",
         "trace:report": "node scripts/trace-report.mjs",
-        "test:one": "node scripts/gate-trace.mjs test:one -- npx --no-install jest",
+        "test:one": "node scripts/gate-trace.mjs test:one -- node scripts/test-one.mjs",
         "docs:check": "node scripts/gate-trace.mjs docs:check -- node scripts/docs-check.mjs",
         "fork:init": "node scripts/fork-init.mjs"
     },
