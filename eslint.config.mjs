@@ -1,3 +1,5 @@
+import path from 'node:path';
+
 import eslintComments from '@eslint-community/eslint-plugin-eslint-comments';
 import js from '@eslint/js';
 import pluginQuery from '@tanstack/eslint-plugin-query';
@@ -132,13 +134,13 @@ export default tseslint.config(
             'import-x/resolver': {
                 typescript: {
                     alwaysTryTypes: true,
-                    project: './tsconfig.json'
+                    project: path.join(import.meta.dirname, 'tsconfig.json')
                 }
             },
             'import/resolver': {
                 typescript: {
                     alwaysTryTypes: true,
-                    project: './tsconfig.json'
+                    project: path.join(import.meta.dirname, 'tsconfig.json')
                 }
             },
             'boundaries/elements': boundariesElements,
