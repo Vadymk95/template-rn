@@ -80,7 +80,7 @@
         "expo-status-bar": "~58.0.5",
         "expo-system-ui": "~58.0.7",
         "expo-updates": "~58.0.22",
-        "i18next": "^26.5.12",
+        "i18next": "^27.2.2",
         "nativewind": "^4.2.7",
         "react": "19.3.0",
         "react-dom": "19.3.0",
