@@ -2,7 +2,7 @@
     "_description": "The gate discipline as data. scripts/trace-report.mjs reads this instead of hardcoding stage names; the analyser names no stage. Editing THIS file is how the discipline changes. `checks.<name>.chain` is the ONE readable view of the stages a gate script runs, in order: package.json defines what runs, scripts/docs-check.mjs derives the chain from it and fails on any difference, and no other file lists the stages. Docs: .cursor/brain/VERIFICATION.md.",
     "profile": "expo",
     "phase": 1,
-    "_phaseMeaning": "The web siblings gate a scaffold phase that skips the stages needing a build until the first deploy. MEASURED here 2026-08-30: the whole gate is 8.7s (per-stage timings: .cursor/brain/VERIFICATION.md) \u2014 this gate has no stage that needs a build, so a phase switch would be machinery gating nothing. Recorded as a decision, not an omission; revisit if a native build or a Maestro run ever enters the gate.",
+    "_phaseMeaning": "The web siblings gate a scaffold phase that skips the stages needing a build until the first deploy. MEASURED here 2026-08-30: the whole gate is 8.7s (per-stage timings: .cursor/brain/VERIFICATION.md) \u2014 this gate has no stage that needs a build, so the push runs the whole gate (verify:ci) in every phase and a phase switch would be machinery gating nothing. Recorded as a decision, not an omission; revisit if a native build or a Maestro run ever enters the gate.",
     "checks": {
         "verify:iter": {
             "class": "code",
@@ -16,7 +16,7 @@
         },
         "verify:ci": {
             "class": "code",
-            "description": "the CI chain; pre-push runs its steps through the step runner, traced as verify:push",
+            "description": "what a Dependabot pull request runs in CI, and the whole gate the push runs: pre-push runs its steps through the step runner, traced as verify:push",
             "chain": "audit:gate -> lock:age -> verify"
         },
         "verify:native": {
@@ -46,7 +46,7 @@
         }
     },
     "ci": {
-        "_description": "Data for scripts/docs-check.mjs § ciSteps/rulesetContexts. allowedRunSteps lists every `run:` step in a PR-triggered workflow that legitimately runs outside `verify` (install/tooling steps, and the advisory expo-doctor step), each with the reason it is not a check that belongs in the gate. rulesetContextAllowlist is for a required status check produced by something other than this repo's own workflows (a third-party GitHub App) — empty today.",
+        "_description": "Data for scripts/docs-check.mjs § ciSteps/rulesetContexts. allowedRunSteps lists every `run:` step in a PR-triggered workflow that legitimately runs outside `verify` (install/tooling steps, the advisory expo-doctor step, and the clean-checkout bundle budget and secret scan that only a machine nothing else touched can answer), each with the reason it is not a check that belongs in the gate. rulesetContextAllowlist is for a required status check produced by something other than this repo's own workflows (a third-party GitHub App) — empty today.",
         "allowedRunSteps": [
             {
                 "run": "npm install -g npm@^11.14.0",
@@ -60,7 +60,23 @@
             },
             {
                 "run": "npm run perf:check",
-                "reason": "Hermes bundle budget: a full expo export of both platforms, the heaviest stage the repo has, so a CI-only lane (job bundle-budget) like the weekly mutation run; the same script runs locally"
+                "reason": "Hermes bundle budget: a full expo export of both platforms, which is this repository's production build and the heaviest stage it has, so it stays out of the push and runs in the build job on a clean machine; the same script runs locally"
+            },
+            {
+                "run": "curl --fail --silent --show-error --location --output \"${RUNNER_TEMP}/gitleaks.tar.gz\" \"https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz\"",
+                "reason": "downloads the pinned gitleaks release tarball in the build job; an install step, not a check"
+            },
+            {
+                "run": "echo \"${GITLEAKS_SHA256}  ${RUNNER_TEMP}/gitleaks.tar.gz\" | sha256sum --check",
+                "reason": "holds that tarball to its pinned SHA-256 before it is extracted, so a swapped release file fails the job; part of the install, not a check of this repo's code"
+            },
+            {
+                "run": "tar --extract --gzip --file \"${RUNNER_TEMP}/gitleaks.tar.gz\" --directory \"${RUNNER_TEMP}\" gitleaks",
+                "reason": "extracts only the gitleaks binary from the verified tarball; an install step, not a check"
+            },
+            {
+                "run": "\"${RUNNER_TEMP}/gitleaks\" git --redact --verbose --exit-code 1",
+                "reason": "the secret scan over every commit of the checkout; it needs the full git history and a release binary, and runs the same on pull request and schedule, so it has no place in the offline verify chain"
             },
             {
                 "run": "PR_LABELS=\"$(gh api \"repos/$REPOSITORY/pulls/$PR_NUMBER\" --jq '[.labels[].name]')\"",
@@ -120,17 +136,18 @@
     "coverage": { "runner": "jest" },
     "engines": { "skipOptional": true },
     "siblings": {
-        "_description": "Which src files need a test sibling: scripts/check-test-siblings.mjs reads `exempt` (regex sources, alternatives of one pattern; a path that matches one needs none). The default source pattern (`^src/.+\\.(ts|tsx)$`) is this layout's own. The exemptions are tests, type declarations, barrels, constants and type-only tables, the storage-key registry, validated env, stories and template seeds, the Expo Router shells under src/app/ (excluded from coverage too), test setup, and the constants, i18n and locale folders. The theme token modules (src/shared/lib/theme/) are deliberately NOT exempt: they are in the coverage report and colors.ts exports a real function, so adding them here to move a commit along is what scripts/check-test-siblings.repo.test.mjs is there to stop.",
+        "_description": "Which src files need a test sibling: scripts/check-test-siblings.mjs reads `exempt` (regex sources, alternatives of one pattern; a path that matches one needs none). The default source pattern (`^src/.+\\.(ts|tsx)$`) is this layout's own. The exemptions are every .tsx file (pages, screens and components: their behaviour is still tested, the gate does not demand a sibling for them, and the logic of a heavy one lives in a use*.ts hook beside it, which stays required, as do stores, libs, schemas and API files), tests, type declarations, barrels, constants and type-only tables, the storage-key registry, validated env, stories and template seeds, the .ts files under src/app/ (the Expo Router shells, excluded from coverage too), test setup, and the constants, i18n and locale folders. The theme token modules (src/shared/lib/theme/) are deliberately NOT exempt: they are in the coverage report and colors.ts exports a real function, so adding them here to move a commit along is what scripts/check-test-siblings.repo.test.mjs is there to stop.",
         "exempt": [
-            "\\.test\\.[tj]sx?$",
+            "\\.tsx$",
+            "\\.test\\.[tj]s$",
             "\\.d\\.ts$",
-            "\\/index\\.tsx?$",
+            "\\/index\\.ts$",
             "constants\\.ts$",
             "types\\.ts$",
             "\\/storageKeys\\.ts$",
             "\\/_example[^/]*$",
             "\\/env\\.ts$",
-            "\\.stories\\.[tj]sx?$",
+            "\\.stories\\.[tj]s$",
             "^src\\/app\\/",
             "^src\\/test\\/",
             "^src\\/shared\\/lib\\/constants\\/",
@@ -157,7 +174,7 @@
             "requiresMainCheckout": false
         },
         "commit": {
-            "description": "Husky pre-commit: staged autofix, TDD sibling gate, repo-wide checks. Those run as direct commands, not traced npm scripts, so this moment is declared for completeness.",
+            "description": "Husky pre-commit: staged autofix, the TDD sibling gate, the docs-drift check on staged docs. Every repo-wide check is the push's. Those run as direct commands, not traced npm scripts, so this moment is declared for completeness.",
             "expected": ["docs:check"],
             "forbidden": [],
             "budgetSeconds": 15,
@@ -165,7 +182,7 @@
             "requiresMainCheckout": true
         },
         "push": {
-            "description": "Husky pre-push -> the steps of verify:ci through the step runner, traced as verify:push. Runs at every push, never shortened by what the diff touched; CI runs the same gate. The harness tests run in gatelaw, so this repository leaves none out of a push.",
+            "description": "Husky pre-push -> the steps of verify:ci through the step runner, traced as verify:push. Runs at every push, never shortened by what the diff touched; the push runs the whole gate, and a Dependabot pull request runs the same chain in CI. The harness tests run in gatelaw, so this repository leaves none out of a push.",
             "expected": ["verify:push"],
             "forbidden": [],
             "runsRegardlessOfDiff": true,

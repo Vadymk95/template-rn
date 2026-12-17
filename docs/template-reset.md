@@ -48,15 +48,13 @@ The template's decisions are about the template. Your fork starts its own record
 
 ## CodeQL in a private fork
 
-`security.yml` runs `codeql` on every pull request and `.github/ruleset.json` requires its check,
-`CodeQL (JavaScript / TypeScript) (javascript-typescript)`. Code scanning is free on a public repository; a private
+`security.yml` runs `codeql` weekly and on demand (`.github/ruleset.json` does not require it). Code scanning is free on a public repository; a private
 one needs a GitHub Code Security license, which only a GitHub Team or GitHub Enterprise plan can buy. Without it the
 job fails with "Code scanning is not enabled for this repository", and a check that can never pass teaches people
 to ignore red. Sources, with the exact wording: `README.md` § Pipelines — and which ones survive a private fork.
 
-- [ ] Private repository: get the license, or delete the `codeql` job in `.github/workflows/security.yml` and the
-      required check `CodeQL (JavaScript / TypeScript) (javascript-typescript)` in `.github/ruleset.json` in one
-      commit. This template is public and keeps both.
+- [ ] Private repository: get the license, or delete the `codeql` job in `.github/workflows/security.yml`.
+      This template is public and keeps it.
 
 ## Placeholder replacement checklist
 

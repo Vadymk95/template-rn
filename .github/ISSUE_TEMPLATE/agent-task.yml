@@ -6,7 +6,7 @@ body:
     - type: markdown
       attributes:
           value: |
-              Fill every field, then assign the issue to **Copilot**. The agent reads `AGENTS.md` and `.github/copilot-instructions.md`, works on its own branch and opens a draft pull request; CI runs the gate on that pull request once a human approves the workflow run. It cannot merge.
+              Fill every field, then assign the issue to **Copilot**. The agent reads `AGENTS.md` and `.github/copilot-instructions.md`, works on its own branch and opens a draft pull request; CI runs one clean build with the bundle budget and a secret scan on that pull request once a human approves the workflow run; the full gate runs on the push of the human who takes the branch over. It cannot merge.
 
               The brief decides the outcome: an underspecified issue produces a plausible wrong diff. The lane's contract (task class, what the agent may run) is `AGENTS.md` › Lanes.
     - type: input
@@ -71,7 +71,7 @@ body:
       attributes:
           label: Fit for the agent
           options:
-              - label: The result is verifiable by the gate (`verify:iter` while iterating; the push and CI run the chain) plus the tests named above.
+              - label: The result is verifiable by the gate (`verify:iter` while iterating; the push runs the chain) plus the tests named above.
                 required: true
               - label: Nothing in scope is on the must-not-touch list.
                 required: true

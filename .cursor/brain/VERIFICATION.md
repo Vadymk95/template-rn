@@ -91,11 +91,11 @@ named. The per-file table, on demand: `npx --no-install jest <test file> --cover
 
 - **pre-commit** — `lint-staged` (the tools it runs: `package.json`) on the staged
   files, then the TDD sibling gate (`scripts/check-test-siblings.mjs`, staged files against the index, where a path counts only when HEAD has it or the index adds it (an intent-to-add mark does not); the first commit of a repository, with no HEAD yet, is not judged, as in range mode with no base), then
-  the **repo-wide** cheap checks (the list is `.husky/pre-commit`), all of them run before the
-  hook decides so one attempt reports everything. Why the repo-wide pass exists:
-  `DECISIONS.md` § TDD sibling gate on pre-commit. Remedy: `npm run fix && git add -u`.
+  the docs-drift check when a doc is staged. No repo-wide pass: the push covers the whole tree
+  (`DECISIONS.md` § TDD sibling gate on pre-commit, no auto-commit hook). Remedy for a
+  lint-staged refusal: `npm run fix && git add -u`.
 - **commit-msg** — commitlint (Conventional Commits, subject ≤96 chars).
-- **pre-push** — the steps of `verify:ci` through the runner, traced as verify:push: the CI gate, nothing left out.
+- **pre-push** — the steps of `verify:ci` through the runner, traced as verify:push: the whole gate, nothing left out.
 
 Not adopted: a hook that commits for you. A hook that creates commits hides what it
 changed inside a commit you did not write, and the failure mode is a fix landing under an
@@ -129,12 +129,12 @@ Three rungs, and the split is deliberate:
   here, deliberately:** this gate has no production build, no e2e port and no required env, so every
   candidate check would be one that cannot fail — and a check that cannot fail only claims coverage.
 - **`npm run verify:ci`** — the CI gate; the checks that need the registry live here. This is
-  what husky pre-push runs and what the CI job runs, as a single step.
+  what husky pre-push runs, and what the CI `verify` job runs for a Dependabot pull request, as a single step.
 
 `npm run test:mutation` sits on neither rung on purpose: it runs weekly via the
 `mutation.yml` cron, never as part of `verify` — see AGENTS.md § Working agreements. `npm run perf:check`
-(the Hermes bundle budget) is the same kind of lane: the `bundle-budget` job in `ci.yml` runs it on every
-pull request and push, and `scripts/gate-tiers.json` § ci.allowedRunSteps records why it is outside `verify`.
+(the Hermes bundle budget) is the same kind of lane: the `build` job in `ci.yml` runs it on every pull request except
+Dependabot's, and `scripts/gate-tiers.json` § ci.allowedRunSteps records why it is outside `verify`.
 
 The checklist (exit code without a pipe, prove the gate can go red, name the condition under which a
 green would have been red): § Verification integrity below — one home.
@@ -154,7 +154,7 @@ Run `npm run ci:local` when:
 - preparing a release branch
 - validating a machine against Expo tooling
 
-`ci:local` is the whole CI run on this machine. The Expo doctor is intentionally kept out of the
+`ci:local` is the Dependabot pull request's CI run on this machine. The Expo doctor is intentionally kept out of the
 core repo contract because it depends on local native tooling and on live SDK
 state; CI runs it `continue-on-error` for the same reason. `verify:native`
 is the offline variant.

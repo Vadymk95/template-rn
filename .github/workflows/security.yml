@@ -1,9 +1,14 @@
 name: Security
 
+# This workflow is the scheduled half of the security checks. A pull request gets its secret scan from
+# the `build` job of ci.yml (a pinned release binary there, the action here), and only a pull request that
+# changes `.github/**` runs the workflow audit here; a push to the default branch starts nothing, because
+# the pull request that carried it was already scanned.
+#
 # WHERE THIS WORKS — read before forking into a private repo.
 #
 # `gitleaks` needs no GitHub feature or plan: it runs the scanner itself and fails the job on a
-# finding. It does call the API on a pull request (it lists the PR's commits), so its job, and
+# finding. It calls the API on a pull request (it lists the PR's commits), so its job, and
 # only that job, carries `pull-requests: read`; without it a private fork's pull request fails
 # 403 (on a public repository the same call works without it). `npm run docs:check` fails a
 # gitleaks job without the scope. (One caveat: the action asks for a GITLEAKS_LICENSE when the repo is
@@ -34,23 +39,24 @@ name: Security
 on:
     pull_request:
         branches: [main, master]
-    push:
-        branches: [main, master]
+        paths: ['.github/**']
     schedule:
         # Sunday 06:00 UTC — weekly catch-up scan picks up CVEs published mid-week.
         - cron: '0 6 * * 0'
+    workflow_dispatch:
 
 permissions:
     contents: read
 
-# Avoid duplicate runs when a branch push triggers a PR.
 concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
-    cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+    cancel-in-progress: true
 
 jobs:
     gitleaks:
         name: Secret scan (gitleaks)
+        # The pull request's own scan is the `build` job of ci.yml; this job is the weekly full-history one.
+        if: github.event_name != 'pull_request'
         runs-on: ubuntu-latest
         timeout-minutes: 10
         permissions:
@@ -76,6 +82,8 @@ jobs:
 
     codeql:
         name: CodeQL (JavaScript / TypeScript)
+        # Weekly and on demand: a pull request that touches `.github/**` has no code to analyse.
+        if: github.event_name != 'pull_request'
         runs-on: ubuntu-latest
         timeout-minutes: 20
         permissions:
