@@ -31,8 +31,8 @@ describe('isSrcLogic', () => {
         'src/hooks/useStoreReady.ts',
         'src/store/todo/todoStore.ts',
         'src/features/todo/useTodoWorkspace.ts',
-        'src/widgets/todo-workspace/TodoList.tsx',
-        'src/shared/ui/Card/Card.tsx'
+        'src/shared/lib/storage.ts',
+        'src/widgets/todo-workspace/useTodoList.ts'
     ]) {
         it(`treats ${file} as logic that needs a test`, () => {
             assert.equal(isSrcLogic(file, policy()), true);
@@ -49,6 +49,11 @@ describe('isSrcLogic', () => {
         ['validated env', 'src/env.ts'],
         ['a storybook story', 'src/shared/ui/Card/Card.stories.tsx'],
         ['a template seed', 'src/lib/api/_exampleSafeQuery.ts'],
+        // Pages and components (`.tsx`): their behaviour is still tested, but the gate does not demand
+        // a sibling for them; the logic of a heavy one lives in a `use*.ts` hook beside it.
+        ['a widget component', 'src/widgets/todo-workspace/TodoList.tsx'],
+        ['a shared UI primitive', 'src/shared/ui/Card/Card.tsx'],
+        ['a feature component', 'src/features/todo-create/TodoForm.tsx'],
         // Expo Router shells and infrastructure, all excluded from coverage too.
         ['a router screen', 'src/app/(tabs)/index.tsx'],
         ['the root layout', 'src/app/_layout.tsx'],
@@ -61,6 +66,14 @@ describe('isSrcLogic', () => {
             assert.equal(isSrcLogic(file, policy()), false);
         });
     }
+
+    it('keeps the exemption to the .tsx extension: the logic beside a component stays required', () => {
+        // Hooks, stores, libs, schemas and API files are `.ts`; only the component file is exempt.
+        assert.equal(isSrcLogic('src/widgets/todo-workspace/TodoList.tsx', policy()), false);
+        assert.equal(isSrcLogic('src/widgets/todo-workspace/useTodoList.ts', policy()), true);
+        assert.equal(isSrcLogic('src/lib/api/client.ts', policy()), true);
+        assert.equal(isSrcLogic('src/store/user/userStore.ts', policy()), true);
+    });
 
     it('does NOT exempt the theme token modules', () => {
         // Deliberate: they are in the coverage report and `colors.ts` exports a real
@@ -84,7 +97,7 @@ describe('isSrcLogic', () => {
         // Every `^src/...` exemption is anchored on purpose. Each path below contains
         // the segment somewhere OTHER than the start, which is what makes these cases
         // catch an un-anchoring.
-        assert.equal(isSrcLogic('src/features/editor/app/Screen.tsx', policy()), true);
+        assert.equal(isSrcLogic('src/features/editor/app/useScreen.ts', policy()), true);
         assert.equal(isSrcLogic('src/features/editor/test/helpers.ts', policy()), true);
         assert.equal(
             isSrcLogic('src/features/editor/shared/lib/constants/local.ts', policy()),
@@ -104,6 +117,17 @@ describe('isSrcLogic', () => {
 describe('findMissingSiblings', () => {
     it('never reports an exempt file, even with nothing on disk', () => {
         assert.deepEqual(findMissingSiblings(['src/app/_layout.tsx'], nothingExists, policy()), []);
+    });
+
+    it('reports a logic file with no test and lets a component with none through', () => {
+        assert.deepEqual(
+            findMissingSiblings(
+                ['src/lib/secureToken.ts', 'src/widgets/todo-workspace/TodoList.tsx'],
+                nothingExists,
+                policy()
+            ),
+            ['src/lib/secureToken.ts']
+        );
     });
 
     it('reports every offender rather than stopping at the first', () => {
@@ -217,8 +241,23 @@ describe('the CLI against a real git repository', () => {
             write(root, 'src/app/_layout.tsx');
             write(root, 'src/types/global.d.ts');
             write(root, 'src/lib/api/_exampleQuery.ts');
+            write(root, 'src/widgets/todo-workspace/TodoList.tsx');
 
             assert.equal(run(root, ['--changed']).status, 0);
+        });
+
+        it('still reports a changed logic file with no test, beside a component that needs none', () => {
+            const root = initRepo('siblings-changed-logic-');
+            write(root, 'src/lib/ok.ts');
+            write(root, 'src/lib/ok.test.ts');
+            commitAll(root, 'base');
+            write(root, 'src/widgets/todo-workspace/TodoList.tsx');
+            write(root, 'src/lib/untested.ts');
+
+            const result = run(root, ['--changed']);
+            assert.equal(result.status, 1);
+            assert.ok(result.stderr.includes('src/lib/untested.ts'), result.stderr);
+            assert.ok(!result.stderr.includes('TodoList.tsx'), result.stderr);
         });
     });
 });

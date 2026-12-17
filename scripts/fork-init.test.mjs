@@ -210,10 +210,9 @@ describe('fork-init', () => {
             assert.deepEqual(leaks, []);
         });
 
-        it('gives the manifest, the lockfile root and the release manifest one name and one version', () => {
+        it('gives the manifest and the lockfile root one name and one version', () => {
             const pkg = readJson(dir, 'package.json');
             const lock = readJson(dir, 'package-lock.json');
-            const release = readJson(dir, '.release-please-manifest.json');
 
             assert.deepEqual(
                 [pkg.name, lock.name, lock.packages[''].name],
@@ -223,7 +222,6 @@ describe('fork-init', () => {
                 [pkg.version, lock.version, lock.packages[''].version],
                 ['0.1.0', '0.1.0', '0.1.0']
             );
-            assert.deepEqual(release, { '.': '0.1.0' });
         });
 
         it('carries the new name and title into the app config, the README and the guides', () => {
@@ -251,15 +249,12 @@ describe('fork-init', () => {
             assert.ok(result.output.includes('scheme'));
         });
 
-        it('restarts the changelog and points the release bootstrap at the fork’s own commit', () => {
+        it('restarts the changelog and touches no release file, since the template ships no release automation', () => {
             assert.equal(read(dir, 'CHANGELOG.md'), '# Changelog\n');
-            const before = readJson(base, 'release-please-config.json');
-            const after = readJson(dir, 'release-please-config.json');
-            assert.equal(after['bootstrap-sha'], origin.commit);
-            assert.deepEqual(
-                { ...after, 'bootstrap-sha': null },
-                { ...before, 'bootstrap-sha': null }
-            );
+            for (const file of ['.release-please-manifest.json', 'release-please-config.json']) {
+                assert.equal(existsSync(join(base, file)), false, `${file} in the template`);
+                assert.equal(existsSync(join(dir, file)), false, `${file} in the fork`);
+            }
         });
 
         it('records the template, its version and its commit', () => {
@@ -314,16 +309,14 @@ describe('fork-init', () => {
             assert.deepEqual(glued, []);
         });
 
-        it('keeps both CodeQL pieces without --private', () => {
+        it('keeps the CodeQL job without --private', () => {
             assert.match(read(dir, '.github/workflows/security.yml'), /^ {4}codeql:$/m);
-            assert.ok(read(dir, '.github/ruleset.json').includes('CodeQL'));
         });
 
         it('touches only the files it names', () => {
             const allowed = new Set([
                 '.cursor/brain/DECISIONS.md',
                 '.cursor/brain/PROJECT_CONTEXT.md',
-                '.release-please-manifest.json',
                 '.template-origin.json',
                 'AGENTS.md',
                 'CHANGELOG.md',
@@ -332,7 +325,6 @@ describe('fork-init', () => {
                 'app.config.ts',
                 'package-lock.json',
                 'package.json',
-                'release-please-config.json',
                 SCRIPT_PATH,
                 TEST_PATH
             ]);
@@ -360,15 +352,15 @@ describe('fork-init', () => {
                 assert.ok(index > -1, `missing in the output: ${text}`);
                 return index;
             };
-            const permission = at('actions/permissions/workflow');
             const label = at('gate-change');
             const ruleset = at(
                 'gh api --method POST repos/OWNER/REPO/rulesets --input .github/ruleset.json'
             );
-            assert.ok(ruleset > permission);
             assert.ok(ruleset > label);
             at('rules/branches/');
-            at('RELEASE_PLEASE_TOKEN');
+            at('merged by hand');
+            assert.doesNotMatch(out, /release[- ]please|release pull request|release\.yml/i);
+            assert.ok(!out.includes('actions/permissions/workflow'));
             at('getBundleId()');
             at('assets/icon.png');
             at('EAS_PROJECT_ID');
@@ -536,13 +528,10 @@ describe('fork-init', () => {
                 'package.json',
                 'package-lock.json',
                 'app.config.ts',
-                '.release-please-manifest.json',
-                'release-please-config.json',
                 'CHANGELOG.md',
                 '.template-origin.json',
                 '.cursor/brain/DECISIONS.md',
                 '.github/workflows/security.yml',
-                '.github/ruleset.json',
                 SCRIPT_PATH,
                 TEST_PATH,
                 'fork:init'
@@ -566,7 +555,7 @@ describe('fork-init', () => {
             result = run(dir, ['--name', NEW_NAME, '--title', NEW_TITLE, '--private']);
         });
 
-        it('removes the CodeQL job and its required check together, and docs:check stays green', () => {
+        it('removes the CodeQL job, leaves the required checks alone and keeps docs:check green', () => {
             assert.equal(result.code, 0, result.output);
             const workflow = read(dir, '.github/workflows/security.yml');
             assert.doesNotMatch(workflow, /^ {4}codeql:/m);
@@ -577,11 +566,7 @@ describe('fork-init', () => {
             const contexts = readJson(dir, '.github/ruleset.json')
                 .rules.find((rule) => rule.type === 'required_status_checks')
                 .parameters.required_status_checks.map((check) => check.context);
-            assert.equal(
-                contexts.some((context) => context.startsWith('CodeQL')),
-                false
-            );
-            assert.ok(contexts.includes('Secret scan (gitleaks)'));
+            assert.deepEqual(contexts, ['build', 'verify', 'gate-integrity']);
 
             const check = docsCheck(dir);
             assert.equal(check.code, 0, check.output);

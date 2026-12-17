@@ -24,11 +24,11 @@ npm run fork:init -- --name my-app --title "My App" [--holder "My Company Ltd"] 
 It refuses on a dirty working tree, on an invalid package name (or one Expo cannot take as a slug), an empty title or an unknown option, and on a second run (it writes `.template-origin.json`, and that file's presence is the refusal). A successful run also removes the command from your fork (the script, its test, the `package.json` entry and this description of it, leaving the list below) so your gate does not carry a test of a one-time tool; `docs:check` judges that final tree, and if it is red the command stays whole. What it does:
 
 - **Identity** — the `package.json` name and both root entries of `package-lock.json`; in `app.config.ts` the `slug` (the package name without its scope) and the display name with its Dev and Preview labels in `getAppName()`; the heading and the package name in the intro of this file; the title lines of `AGENTS.md` and `.cursor/brain/PROJECT_CONTEXT.md`; the `LICENSE` copyright holder when `--holder` is given.
-- **Release start** — the version restarts at `0.1.0` in `package.json`, the lock file and `.release-please-manifest.json`; `CHANGELOG.md` restarts empty; `bootstrap-sha` in `release-please-config.json` becomes your repository's current commit, so the first release notes do not replay the template's history.
+- **Version start** — the version restarts at `0.1.0` in `package.json` and the lock file, and `CHANGELOG.md` restarts empty. The template ships no release automation, so no release file is touched.
 - **Origin record** — `.template-origin.json` names the template, its version and its commit.
 - **Decision history** — `.cursor/brain/DECISIONS.md` starts with its header, an empty index and a pointer at the template's version; the `§` pointers into the old entries in other docs become quoted entry names, which `docs:check` does not pin. The script runs `docs:check` at the end and exits 1 if it is red.
-- **`--private`** — for a private repository without a code-scanning licence: the `codeql` job in `.github/workflows/security.yml` and its required check in `.github/ruleset.json` leave together. Sources: [Pipelines — and which ones survive a private fork](#pipelines--and-which-ones-survive-a-private-fork).
-- **What is left** — printed at the end, in order, with the exact `gh` commands: enable Actions, the permission for Actions to open pull requests, the `gate-change` label, one pull request, then the ruleset ([why in this order](#what-your-fork-does-not-inherit)), and the settings that are only switches.
+- **`--private`** — for a private repository without a code-scanning licence: the `codeql` job in `.github/workflows/security.yml` leaves; no required check names CodeQL. Sources: [Pipelines — and which ones survive a private fork](#pipelines--and-which-ones-survive-a-private-fork).
+- **What is left** — printed at the end, in order, with the exact `gh` commands: enable Actions, the `gate-change` label, one pull request, then the ruleset ([why in this order](#what-your-fork-does-not-inherit)), and the settings that are only switches.
 
 What it does not do, and you decide:
 
@@ -58,27 +58,27 @@ If you fork this template, keep those files in sync with your product decisions.
 
 ## Stack (November 2026)
 
-| Layer          | Choice                                                                                               | Why                                                                                                  |
-| -------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Runtime        | React Native 0.88 + React 19.3                                                                       | Expo SDK 58 baseline                                                                                 |
-| Framework      | Expo SDK 58                                                                                          | New Arch only (Legacy dropped in SDK 55)                                                             |
-| Compiler       | React Compiler (stable)                                                                              | Auto-memoization via `experiments.reactCompiler`                                                     |
-| Language       | TypeScript 6.0 strict + `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes`                    | Zero soft-land type escape hatches                                                                   |
-| Routing        | Expo Router v58                                                                                      | File-based, typed routes, deep links                                                                 |
-| Styling        | NativeWind 4 + Tailwind 3.4                                                                          | className-first; dark mode via `.dark`                                                               |
-| State (client) | Zustand 5 + plain selectors                                                                          | Minimal, no boilerplate; the Compiler cannot see a generated `.use.x()` call as a hook               |
-| State (server) | TanStack Query 5 + AppState focus wiring                                                             | Queries refetch on app foreground                                                                    |
-| Env            | `@t3-oss/env-core` + Zod                                                                             | Fail fast on missing vars                                                                            |
-| i18n           | `i18next` + `react-i18next` + JSON bundles + `expo-localization`                                     | Typed keys; add languages under `src/shared/locales/`                                                |
-| Forms          | `react-hook-form` + `@hookform/resolvers/zod`                                                        | Use when multi-field / schema validation; trivial `TextInput` → `useState`                           |
-| Animation      | Reanimated 4 + `react-native-worklets`                                                               | UI-thread animations                                                                                 |
-| Gestures       | `react-native-gesture-handler`                                                                       | Required by Reanimated / Router                                                                      |
-| Storage        | `expo-secure-store` (secrets) + `@react-native-async-storage/async-storage` (cache)                  | Tokens are encrypted at rest                                                                         |
-| Icons          | `@expo/vector-icons`                                                                                 | Ships with Expo, 20+ icon sets, no extra install                                                     |
-| Testing        | Jest + jest-expo + @testing-library/react-native (built-in matchers)                                 | RN-native testing, no deprecated jest-native                                                         |
-| Lint           | ESLint 10 flat + `eslint-config-expo` + `import-x` + Oxlint + React Compiler + TanStack Query strict | Same rules locally and in CI                                                                         |
-| Format         | Prettier 3                                                                                           | Enforced via eslint-plugin-prettier                                                                  |
-| Hooks          | Husky + commitlint + lint-staged                                                                     | pre-commit: staged fixes + TDD sibling gate + the repo-wide cheap checks; pre-push: `verify:ci` gate |
+| Layer          | Choice                                                                                               | Why                                                                                    |
+| -------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Runtime        | React Native 0.88 + React 19.3                                                                       | Expo SDK 58 baseline                                                                   |
+| Framework      | Expo SDK 58                                                                                          | New Arch only (Legacy dropped in SDK 55)                                               |
+| Compiler       | React Compiler (stable)                                                                              | Auto-memoization via `experiments.reactCompiler`                                       |
+| Language       | TypeScript 6.0 strict + `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes`                    | Zero soft-land type escape hatches                                                     |
+| Routing        | Expo Router v58                                                                                      | File-based, typed routes, deep links                                                   |
+| Styling        | NativeWind 4 + Tailwind 3.4                                                                          | className-first; dark mode via `.dark`                                                 |
+| State (client) | Zustand 5 + plain selectors                                                                          | Minimal, no boilerplate; the Compiler cannot see a generated `.use.x()` call as a hook |
+| State (server) | TanStack Query 5 + AppState focus wiring                                                             | Queries refetch on app foreground                                                      |
+| Env            | `@t3-oss/env-core` + Zod                                                                             | Fail fast on missing vars                                                              |
+| i18n           | `i18next` + `react-i18next` + JSON bundles + `expo-localization`                                     | Typed keys; add languages under `src/shared/locales/`                                  |
+| Forms          | `react-hook-form` + `@hookform/resolvers/zod`                                                        | Use when multi-field / schema validation; trivial `TextInput` → `useState`             |
+| Animation      | Reanimated 4 + `react-native-worklets`                                                               | UI-thread animations                                                                   |
+| Gestures       | `react-native-gesture-handler`                                                                       | Required by Reanimated / Router                                                        |
+| Storage        | `expo-secure-store` (secrets) + `@react-native-async-storage/async-storage` (cache)                  | Tokens are encrypted at rest                                                           |
+| Icons          | `@expo/vector-icons`                                                                                 | Ships with Expo, 20+ icon sets, no extra install                                       |
+| Testing        | Jest + jest-expo + @testing-library/react-native (built-in matchers)                                 | RN-native testing, no deprecated jest-native                                           |
+| Lint           | ESLint 10 flat + `eslint-config-expo` + `import-x` + Oxlint + React Compiler + TanStack Query strict | Same rules locally and in CI                                                           |
+| Format         | Prettier 3                                                                                           | Enforced via eslint-plugin-prettier                                                    |
+| Hooks          | Husky + commitlint + lint-staged                                                                     | pre-commit: staged fixes + TDD sibling gate; pre-push: `verify:ci` gate                |
 
 ---
 
@@ -159,8 +159,8 @@ Oxlint).
   and no `expo-doctor` (useful when Xcode on the machine is not pinned to Expo’s
   matrix yet).
 - **Verify CI contract** — `npm run verify:ci`; adds the network-bound checks, so it is
-  what the pipeline actually runs.
-- **Full local CI** — `npm run ci:local`, the whole CI run on this machine.
+  what the push runs and what a Dependabot pull request runs in CI.
+- **Full local CI** — `npm run ci:local`, that Dependabot run on this machine.
 
 Each task calls an npm script instead of spelling the gate out, so the tasks cannot
 drift from `verify`.
@@ -178,8 +178,7 @@ step of `verify:iter` as well, so the working loop stops there before a push can
 The check also reads the hook files: a hook with a body under `.husky/` and no executable file where git
 looks for it is refused by name.
 
-`verify` holds every check that works **offline**. `verify:ci` is what husky pre-push and the CI job both
-run; the checks that need the registry live there, not in `verify`. The moments (iterate, commit, push, CI), what is never run by hand and the
+`verify` holds every check that works **offline**. `verify:ci` is what husky pre-push runs as the whole gate, and what a Dependabot pull request runs in CI; the checks that need the registry live there, not in `verify`. The moments (iterate, commit, push, CI), what is never run by hand and the
 superset rule are defined ONCE in `AGENTS.md` § Commands / the gate; stage timings
 live in `.cursor/brain/VERIFICATION.md`.
 
@@ -195,8 +194,8 @@ would catch a wrong implementation, not just execute the code. It runs as a week
 `stryker.config.json`) and stays outside `verify` because a full run costs minutes.
 
 If the gate fails on lint or formatting, `npm run fix && git add -u` is the one
-remedy command (the autofix of every linter and the formatter). CI runs the same
-checks and will fail the PR the same way.
+remedy command (the autofix of every linter and the formatter). The push runs the
+whole gate, so a style finding stops there, not at the commit.
 
 ---
 
@@ -230,29 +229,31 @@ npm run audit:gate               # fail-closed dependency audit with a self-expi
 npm run gate:integrity           # lists the gate files and suppressions this branch changes vs the default branch, origin/master else origin/main (CI: PR base)
 ```
 
-The full chain belongs to the pre-push hook and CI (`AGENTS.md` § Commands / the gate).
+The full chain belongs to the pre-push hook, and to CI for a Dependabot pull request (`AGENTS.md` § Commands / the gate).
 
 Native / machine parity (a human parity check, not an agent moment):
 
 ```bash
 npm run ci:local
-# the whole CI run on this machine
+# what a Dependabot pull request runs in CI, on this machine
 ```
 
 ---
 
 ## Pipelines — and which ones survive a private fork
 
-| Workflow                    | What it does                                                                       | Works in a private fork?                                                            |
-| --------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `ci.yml` → `verify`         | One step over `npm run verify:ci`. An advisory Expo health check follows           | Yes                                                                                 |
-| `ci.yml` → `bundle-budget`  | `npm run perf:check`: Hermes bundle bytes vs `scripts/perf-baseline.json` (+5%)    | Yes                                                                                 |
-| `security.yml` → `gitleaks` | Secret scan across full commit history; runs its own scanner                       | Yes (a licence key is asked for only when the repo is owned by an **organisation**) |
-| `security.yml` → `codeql`   | Static analysis, `security-extended` query pack, plus a weekly cron                | **No** — needs a GitHub Code Security license                                       |
-| `security.yml` → `zizmor`   | Audits the workflow files; fails on medium and above; a required check             | Yes (audits this repository's workflow files only; results stay in the job log)     |
-| `mutation.yml` → `mutation` | Weekly StrykerJS run; fails only below the measured floor in `stryker.config.json` | Yes                                                                                 |
+| Workflow                    | What it does                                                                                                                                                                                             | Works in a private fork?                                                            |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `ci.yml` → `build`          | Every pull request except Dependabot's: clean install, `npm run perf:check` (the Hermes export of both platforms, bytes vs `scripts/perf-baseline.json`, +5%), then a secret scan over the whole history | Yes                                                                                 |
+| `ci.yml` → `verify`         | A Dependabot pull request only: `npm run verify:ci` (the chain the push runs), then an advisory Expo health check                                                                                        | Yes                                                                                 |
+| `security.yml` → `gitleaks` | Weekly secret scan across full commit history; runs its own scanner                                                                                                                                      | Yes (a licence key is asked for only when the repo is owned by an **organisation**) |
+| `security.yml` → `codeql`   | Weekly static analysis, `security-extended` query pack                                                                                                                                                   | **No** — needs a GitHub Code Security license                                       |
+| `security.yml` → `zizmor`   | Audits the workflow files on a pull request that changes `.github/**`, and weekly; fails on medium and above                                                                                             | Yes (audits this repository's workflow files only; results stay in the job log)     |
+| `mutation.yml` → `mutation` | Weekly StrykerJS run; fails only below the measured floor in `stryker.config.json`                                                                                                                       | Yes                                                                                 |
 
-`zizmor` is a required check (`.github/ruleset.json` lists it) and reads its config from `.github/zizmor.yml`.
+Nothing runs on a push to the default branch: the push to your branch is the full gate (`AGENTS.md` § the tier law, the CI bullet).
+
+`zizmor` reads its config from `.github/zizmor.yml`; the ruleset requires `build`, `verify` and `gate-integrity` only (a job that is path-filtered or scheduled reports nothing on other pull requests, so it cannot be required).
 Run it locally with `uvx zizmor@1.30.1 .github/workflows`: the version is the one the job pins and the config is
 the same, so it reproduces the gate, online with `GH_TOKEN` set or offline without it.
 
@@ -272,8 +273,7 @@ and only a GitHub Team or GitHub Enterprise plan can buy one ("You must be on a 
 Enterprise plan in order to purchase GitHub Code Security", first link). Without it the upload step fails with
 `HTTP 403 "Code scanning is not enabled for this repository."`, and a required check that can never pass
 teaches people to ignore red. A private fork therefore either gets the license, or deletes the `codeql` job and
-the required check `CodeQL (JavaScript / TypeScript) (javascript-typescript)` from `.github/ruleset.json` in the
-same commit, and keeps `gitleaks`. This repository is public and keeps both. Do not weaken the workflow to make
+keeps `gitleaks`. This repository is public and keeps both. Do not weaken the workflow to make
 it green. The header of `security.yml` says the same thing at the point of use.
 
 Note what CodeQL cannot see here: `ios/` and `android/` are generated by
@@ -363,7 +363,7 @@ eas update --branch production --message "Fix checkout button"
 
 ## Releases
 
-Versions follow the commit types (commitlint enforces Conventional Commits): `feat` → minor, `fix` → patch, a `!` or a `BREAKING CHANGE` footer → major. `.github/workflows/release.yml` keeps one release pull request open with the next version, the `CHANGELOG.md` entry, `package.json` and the lock file; merging it tags `v<version>` and publishes the GitHub release. Nothing goes to npm — a template is forked, not installed. The starting point is `.release-please-manifest.json` (keep it equal to `package.json`); commits before `bootstrap-sha` in `release-please-config.json` are not part of the first changelog.
+The template ships no release automation: no release pull request, no tag, no GitHub release. `CHANGELOG.md` is the history of the releases the template once cut (Prettier skips it, in the dialect its generator wrote). A fork that wants releases adds its own workflow and keeps the version in `package.json`. Nothing goes to npm — a template is forked, not installed.
 
 ## What your fork does not inherit
 
@@ -372,9 +372,8 @@ Files travel with a fork. Settings do not. Everything the gate needs is in the f
 Not inherited, and each one is a switch in your own repository's settings:
 
 - **Rulesets and branch protection**, including every required status check. Until you add one, your default branch accepts any push, and the pull-request discipline this repository documents is a habit rather than a rule.
-- **Rulesets need a public repository or a paid plan.** On a private fork on GitHub Free, posting `.github/ruleset.json` returns 403 ("Upgrade to GitHub Pro or make this repository public"), so the required-CI-check boundary is a convention you keep by hand there; and a private fork without a GitHub Code Security license deletes the `codeql` job AND its `.github/ruleset.json` entry together, or the ruleset waits forever on a check that never reports (`docs/template-reset.md` § CodeQL in a private fork).
+- **Rulesets need a public repository or a paid plan.** On a private fork on GitHub Free, posting `.github/ruleset.json` returns 403 ("Upgrade to GitHub Pro or make this repository public"), so the required-CI-check boundary is a convention you keep by hand there; and a private fork without a GitHub Code Security license deletes the `codeql` job (`docs/template-reset.md` § CodeQL in a private fork). On a private repository on GitHub Free no ruleset applies, so a Dependabot pull request is merged by hand.
 - **Actions permissions.** A fork starts with workflows disabled; GitHub asks you to enable them once, in the Actions tab. Until you do, the CI described here never runs, and a green screen means nobody looked.
-- **Permission for Actions to open pull requests.** A new repository in a personal account starts with "Allow GitHub Actions to create and approve pull requests" switched off (GitHub's default; a repository in an organization takes the organization's choice). `.github/workflows/release.yml` opens its release pull request with the workflow's own token, so until the switch is on, every release run with a pull request to open fails with "GitHub Actions is not permitted to create or approve pull requests" (seen on a repository made from this template, 2026-10-24). Turn it on under Settings → Actions → General → Workflow permissions, then Save, or run `gh api --method PUT repos/OWNER/REPO/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=true`. The `RELEASE_PLEASE_TOKEN` secret described in that workflow's header makes the switch unnecessary.
 - **Auto-merge for Dependabot.** `dependabot-auto-merge.yml` needs the repository setting "Allow auto-merge" (Settings → General → Pull Requests) and a required status check on the default branch. Without either the job ends green and requests nothing. Auto-merge is only as strict as the required checks.
 - **Secret scanning and push protection**, **CodeQL**, and **Dependabot alerts.** The Dependabot CONFIG file travels; the alerts it feeds are a setting.
 - **Review of gate changes.** `.github/workflows/gate-integrity.yml` lists every pull request that touches the gate (a check script, a hook, a workflow, a lint, type or test config, a rule file, the `package.json` scripts, `scripts/gate-files.json` names them all) or adds a suppression, and fails until a reviewer who has read the list adds the pull-request label `gate-change`. Two parts are yours: labels do not travel with a fork, so create `gate-change` once; and CI runs the pull request's own copy of the check, so the boundary is the required `gate-integrity` check plus a human read. A `gate-change` pull request needs that read, whoever opens it. A gate config that imports a helper (a setup or fixtures file) needs that helper listed too: `scripts/gate-config-coverage.test.mjs` fails until the manifest names it. A team fork also adds a CODEOWNERS entry for the manifest paths and turns on required code-owner review in its ruleset. The job reads the pull request's labels from the API when it runs, so any run, a re-run of an old one included, sees the labels as they are now; the event payload is not used, because a pull request opened with the label fires two events at once and the run cancelled for its twin could stay the one GitHub counted, leaving the merge blocked. Twin runs queue instead of cancelling each other.

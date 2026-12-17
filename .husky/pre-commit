@@ -19,25 +19,18 @@ fi
 # depend on how the hook happens to be invoked.
 node scripts/check-test-siblings.mjs || exit 1
 
-# Repo-wide pass, not just the staged hunks. lint-staged restores the UNSTAGED
-# hunks of a partially staged file AFTER fixing it, which is how "already
-# formatted but never committed" files appear in the tree. Both checks run before
-# deciding, so one attempt reports everything that is wrong.
-repo_gate_status=0
-npm run lint:oxlint || repo_gate_status=1
-npm run format:check || repo_gate_status=1
-npm run typecheck || repo_gate_status=1
-
 # Docs class: the mechanical drift check (paths, scripts, sentinels, versions, command table,
 # dead docs) runs only when the staged set touches docs, rules, commands, brain files, hooks or the
 # tier data — seconds, deterministic. The condition lives in scripts/docs-trigger.mjs, which the
 # iterate chain reads too. The tier law it protects: AGENTS.md § the gate.
-node scripts/docs-trigger.mjs --staged || repo_gate_status=1
-
-if [ "$repo_gate_status" -ne 0 ]; then
+#
+# No repo-wide pass here: the push covers the whole tree (verify:ci), and a commit
+# that skips one is caught one step later, not landed. lint-staged restores the UNSTAGED hunks of a
+# partially staged file after fixing it, so format drift can reach the tree; the push names it.
+node scripts/docs-trigger.mjs --staged || {
     echo ''
-    echo '✖ pre-commit: the repo-wide lint/format pass failed.'
-    echo '  Fix and stage everything in one step:  npm run fix && git add -u'
+    echo '✖ pre-commit: the docs-drift check failed on the staged docs.'
+    echo '  Fix what it names, then stage it again.'
     echo ''
     exit 1
-fi
+}

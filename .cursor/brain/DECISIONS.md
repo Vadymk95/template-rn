@@ -49,7 +49,7 @@ History lives in `git log -p -- .cursor/brain/DECISIONS.md` and the linked PRs; 
 | zizmor audits the workflow files                                       | 2026-10 | in force                          |
 | Cleartext traffic cannot be enabled unnoticed                          | 2026-10 | in force                          |
 | Agent limits in a committed `.claude/settings.json`                    | 2026-09 | in force; not a security boundary |
-| One Dependabot group; release token wired                              | 2026-09 | in force                          |
+| One Dependabot group, monthly                                          | 2026-09 | in force                          |
 | Role commands in `.claude/commands/`, pointers in `.cursor/commands/`  | 2026-07 | in force                          |
 | Deliberately not adopted from the sibling web templates                | 2026-07 | in force                          |
 | Audit backlog: what the template adopts and defers                     | 2026-04 | in force                          |
@@ -64,6 +64,7 @@ History lives in `git log -p -- .cursor/brain/DECISIONS.md` and the linked PRs; 
 | The push runs its steps through one runner that names the red one      | 2026-11 | in force                          |
 | A log keeps four coverage totals and a command's first and last lines  | 2026-11 | in force                          |
 | The harness and its tests live in gatelaw, and a sync copies them      | 2026-11 | in force                          |
+| The push is the whole gate; CI is one build job                        | 2026-12 | in force                          |
 
 ## Expo managed over bare React Native
 
@@ -238,7 +239,7 @@ History lives in `git log -p -- .cursor/brain/DECISIONS.md` and the linked PRs; 
 
 ## The gate contract: `verify` is a superset of CI
 
-- **Decision**: `verify` is every check that works offline, the TDD sibling range check included; `verify:ci` is what CI runs; the network-bound checks live there (they are the only checks that need the network). The Husky pre-push hook runs `verify:ci`, and the CI job runs it as a single step; `ci:local` is the full local parity run. A new check goes into the script, never only into a workflow file, so a green local run predicts a green pipeline (three sibling templates once broke exactly this).
+- **Decision**: `verify` is every check that works offline, the TDD sibling range check included; `verify:ci` is what CI runs; the network-bound checks live there (they are the only checks that need the network). The Husky pre-push hook runs `verify:ci`, and a Dependabot pull request runs it as the single step of the CI `verify` job; `ci:local` is the full local parity run. A new check goes into the script, never only into a workflow file, so a green local run predicts a green pipeline (three sibling templates once broke exactly this).
 - **Consequences**: the tier law (which checks run when) is in `AGENTS.md` § the gate and `scripts/gate-tiers.json`. Not in the gate: Maestro flows (`.maestro/`, `npm run maestro`) need a simulator or device, and `expo-doctor` reads live SDK state and can go red with no code change, so it is `continue-on-error` in CI.
 - **Status**: in force. **Evidence**: [4a29b21](https://github.com/Vadymk95/template-rn/commit/4a29b21).
 
@@ -323,8 +324,8 @@ History lives in `git log -p -- .cursor/brain/DECISIONS.md` and the linked PRs; 
 
 ## TDD sibling gate on pre-commit, no auto-commit hook
 
-- **Decision**: `scripts/check-test-siblings.mjs` refuses a commit when a staged `src/**` file has no co-located `*.test.*` in the git index (an untracked test on disk does not count, and neither does one marked only with `git add -N`: a path counts when HEAD has it or the index adds it). It checks changed files only, a ratchet: existing untested files are not retroactively broken, the next edit to one needs a test. `verify` (so pre-push and CI) runs the same rule in `--range` mode against the HEAD tree, so a commit made with the hook skipped, or a PR from a clone without hooks, fails at push and in CI; the first commit of a repository has nothing to compare with and passes, staged (no HEAD yet) or in a range (no base). Its exempt list derives from this repo's `collectCoverageFrom` plus declaration-only modules; `src/shared/lib/theme/**` is not exempt. The hook proves existence, never worth: the mutation check (revert the fix, the test must go red) lives in `test-driven-development.mdc`.
-- **Consequences**: pre-commit also runs the repo-wide cheap checks (the list is `.husky/pre-commit`), collecting all failures before deciding, because `lint-staged` restores the unstaged hunks of a partially staged file after fixing it. Not adopted: a hook that commits for you, which hides a formatting fix inside a commit nobody wrote; the hook prints the remedy (`npm run fix && git add -u`) instead.
+- **Decision**: `scripts/check-test-siblings.mjs` refuses a commit when a staged `src/**` file has no co-located `*.test.*` in the git index (an untracked test on disk does not count, and neither does one marked only with `git add -N`: a path counts when HEAD has it or the index adds it). It checks changed files only, a ratchet: existing untested files are not retroactively broken, the next edit to one needs a test. `verify` (so pre-push and CI) runs the same rule in `--range` mode against the HEAD tree, so a commit made with the hook skipped, or a PR from a clone without hooks, fails at push and in CI; the first commit of a repository has nothing to compare with and passes, staged (no HEAD yet) or in a range (no base). Its exempt list derives from this repo's `collectCoverageFrom` plus declaration-only modules and every `.tsx` file (a page or component needs no sibling, its logic lives in a `use*.ts` hook that does; the list says so in `scripts/gate-tiers.json` § siblings); `src/shared/lib/theme/**` is not exempt. The hook proves existence, never worth: the mutation check (revert the fix, the test must go red) lives in `test-driven-development.mdc`.
+- **Consequences**: pre-commit runs no repo-wide pass: those are the push's, and drift that `lint-staged` leaves (it restores the unstaged hunks of a partially staged file after fixing it) is caught there. Not adopted: a hook that commits for you, which hides a formatting fix inside a commit nobody wrote; the hook prints the remedy (`npm run fix && git add -u`) instead.
 - **Status**: in force. **Evidence**: [88f5551](https://github.com/Vadymk95/template-rn/commit/88f5551).
 
 ## Complexity ratchet
@@ -350,14 +351,14 @@ History lives in `git log -p -- .cursor/brain/DECISIONS.md` and the linked PRs; 
 
 ## Secret scan, CodeQL and SHA-pinned actions
 
-- **Decision**: `security.yml` runs gitleaks (full history, any plan) and CodeQL with the `security-extended` pack, plus a weekly cron so a mid-week CVE does not wait for the next push; its workflow token defaults to `contents: read`, and `release.yml` keeps its write scopes on the one `release-please` job. Every `uses:` names a full commit SHA with the version in a trailing comment (floating tags are mutable and have been retargeted in supply-chain attacks); Dependabot's `github-actions` ecosystem updates a pin and its comment together.
+- **Decision**: `security.yml` runs gitleaks (full history, any plan) and CodeQL with the `security-extended` pack, on a weekly cron so a mid-week CVE does not wait; a pull request gets its own scan from the `build` job of `ci.yml`; its workflow token defaults to `contents: read`. Every `uses:` names a full commit SHA with the version in a trailing comment (floating tags are mutable and have been retargeted in supply-chain attacks); Dependabot's `github-actions` ecosystem updates a pin and its comment together.
 - **Consequences**: CodeQL needs GitHub code scanning, free on public repos and paid on private ones, so a private fork gets HTTP 403 from the upload step; enable Advanced Security or delete the `codeql` job, never weaken the workflow (stated in the workflow header and the README). `ios/` and `android/` are never committed, so CodeQL sees no native code and needs no `paths-ignore`.
 - **Status**: in force. **Evidence**: [1437f16](https://github.com/Vadymk95/template-rn/commit/1437f16), [PR #39](https://github.com/Vadymk95/template-rn/pull/39).
 
 ## zizmor audits the workflow files
 
-- **Decision**: `security.yml` has a `zizmor` job (check name `Workflow audit (zizmor)`, required in `.github/ruleset.json`) using `zizmorcore/zizmor-action` SHA-pinned, with `version` pinning zizmor itself (a newer zizmor is a deliberate edit), `min-severity: medium`, no SARIF upload. Every checkout sets `persist-credentials: false`. `.github/zizmor.yml` ignores `adhoc-packages` for `ci.yml` (the pinned `npm install -g npm` step) and remaps `artipacked` to medium.
-- **Consequences**: the online grade differs from the offline one (`artipacked` is Low online, Medium offline), so the remap makes the local run (`uvx zizmor@<version> .github/workflows`) and CI return the same verdict. Any other deliberate exception goes in `.github/zizmor.yml` with a one-line reason, never a blanket ignore. A context must have reported once before the live ruleset can require it; the live ruleset is a repository setting (README, "What your fork does not inherit").
+- **Decision**: `security.yml` has a `zizmor` job (check name `Workflow audit (zizmor)`, run on a pull request that changes `.github/**` and weekly, so not a required check) using `zizmorcore/zizmor-action` SHA-pinned, with `version` pinning zizmor itself (a newer zizmor is a deliberate edit), `min-severity: medium`, no SARIF upload. Every checkout sets `persist-credentials: false`. `.github/zizmor.yml` ignores `adhoc-packages` for `ci.yml` (the pinned `npm install -g npm` step) and remaps `artipacked` to medium.
+- **Consequences**: the online grade differs from the offline one (`artipacked` is Low online, Medium offline), so the remap makes the local run (`uvx zizmor@<version> .github/workflows`) and CI return the same verdict. Any other deliberate exception goes in `.github/zizmor.yml` with a one-line reason, never a blanket ignore. The live ruleset is a repository setting (README, "What your fork does not inherit").
 - **Status**: in force. **Evidence**: [PR #41](https://github.com/Vadymk95/template-rn/pull/41), [32af113](https://github.com/Vadymk95/template-rn/commit/32af113).
 
 ## Cleartext traffic cannot be enabled unnoticed
@@ -372,9 +373,9 @@ History lives in `git log -p -- .cursor/brain/DECISIONS.md` and the linked PRs; 
 - **Consequences**: it is not a security boundary. A Bash rule matches the command as written, so `sh -c`, a full binary path or a `git -C` / `git -c` prefix walks past it, and Read and Edit denies cover the built-in tools and recognised file commands, not a script that opens the file itself. `-uf` and a trailing `-n` still get through; more wildcards would start catching commit messages. The boundary is the required CI check. Cursor and Codex do not read the file.
 - **Status**: in force. **Evidence**: [e05f975](https://github.com/Vadymk95/template-rn/commit/e05f975).
 
-## One Dependabot group; release token wired
+## One Dependabot group, monthly
 
-- **Decision**: one `minor-and-patch` group carries every non-major update (separate production and development groups both rewrote `package-lock.json`, so the second PR conflicted); a major opens its own PR. `release.yml` passes `secrets.RELEASE_PLEASE_TOKEN || github.token`: with the secret absent, release PR runs wait in `action_required` for one approval; with a fine-grained PAT in it they get CI like any PR.
+- **Decision**: one `minor-and-patch` group carries every non-major update (separate production and development groups both rewrote `package-lock.json`, so the second PR conflicted); a major opens its own PR. Both ecosystems run monthly, npm with at most two open pull requests; the template ships no release automation, so there is no release token to wire.
 - **Status**: in force. **Evidence**: [268bd6e](https://github.com/Vadymk95/template-rn/commit/268bd6e), [1ea8ee4](https://github.com/Vadymk95/template-rn/commit/1ea8ee4).
 
 ## Role commands in `.claude/commands/`, pointers in `.cursor/commands/`
@@ -398,7 +399,7 @@ Recorded so forks do not re-litigate the list. Ghost principle: only **Adopted**
 | Item                                      | Decision | Reason or trigger                                                                                                      |
 | ----------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------- |
 | react-hook-form + Zod resolvers           | Adopted  | single-field inputs may still use `useState`                                                                           |
-| Bundle budget in CI                       | Adopted  | `bundle-budget` job in `ci.yml` runs `npm run perf:check` against `scripts/perf-baseline.json`                         |
+| Bundle budget in CI                       | Adopted  | `build` job in `ci.yml` runs `npm run perf:check` against `scripts/perf-baseline.json`                                 |
 | `eslint-plugin-react-native-a11y`         | Held     | latest (3.5.1) peers eslint ≤8; until a release peers eslint 10, `src/test/a11y.ts` guards every interactive primitive |
 | EAS Update Hermes bytecode diff           | Defer    | opt-in beta; follow Expo release notes                                                                                 |
 | Navigation test mocks, FSD `hooks/` split | Defer    | add when routing assertions appear; revisit if `src/hooks/` grows past a handful of entries                            |
@@ -582,3 +583,11 @@ Read before proposing a tool that was already considered.
   conventions the shared TDD rule leaves out to `.cursor/brain/VERIFICATION.md`.
 - **Status**: in force. **Evidence**: `.gatelaw.json`, `scripts/docs-check.mjs` and its tests in gatelaw,
   `scripts/test-scripts.test.mjs`.
+
+## The push is the whole gate; CI is one build job
+
+- **Context**: one person with agents on a metered plan. The last five green pull requests ran two jobs each, 4 billed minutes (the typecheck, lint and test job 78-107 s, the bundle-budget job 71-109 s), plus about 3 for the security workflow and 1 for gate integrity, and the same again on the merge push. The push already runs the whole gate: median 31.6 s over the seven green `verify:push` rows of the trace log (2026-11-19 to 2026-12-05).
+- **Decision**: a pull request into the default branch runs one job, `build`: install from the lock file, `npm run perf:check` (the Hermes export of both platforms is this repository's production build, and the bundle budget), then gitleaks over the whole history. The second job (the CI gate command, then the advisory Expo doctor) runs only for a Dependabot pull request, which never passes a push; both jobs key on the pull request author with opposite operators, so exactly one runs (`scripts/ci-workflow.test.mjs`). Nothing runs on a push to the default branch, `release.yml` and its config are gone, Dependabot is monthly, and the ruleset requires `build`, `verify` and `gate-integrity`.
+- **Consequences**: the commit hook drops its repo-wide passes (the push has them); the sibling gate no longer asks for a test beside a `.tsx` file. The push chain is unchanged: this gate has no stage that needs a build, so no phase switch moves anything into it. The law: `AGENTS.md` § the tier law, the CI bullet.
+- **Kill**: a defect the old CI would have caught reaches the default branch twice in a month: the full chain returns to every pull request.
+- **Status**: in force. **Evidence**: `scripts/ci-workflow.test.mjs`, `.github/workflows/ci.yml`.

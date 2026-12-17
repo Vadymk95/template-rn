@@ -21,7 +21,7 @@
         },
         "commit": {
             "title": "Commit",
-            "text": "The pre-commit hook does the work: staged autofix, the TDD sibling gate, the repo-wide cheap checks, the docs check when docs are staged."
+            "text": "The pre-commit hook does the work: staged autofix, the TDD sibling gate, the docs check when docs are staged."
         },
         "push": {
             "title": "Push",
@@ -29,7 +29,7 @@
         },
         "ci": {
             "title": "CI",
-            "text": "The same chain, plus what only CI can do: the security workflow, the weekly docs check and the weekly mutation score."
+            "text": "A pull request gets one clean build with the bundle budget and a secret scan; a Dependabot pull request runs the whole gate instead. The weekly security scan, docs check and mutation score stay scheduled."
         }
     },
     "agents": {
