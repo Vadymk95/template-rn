@@ -52,7 +52,8 @@ const i18nInitPromise = i18next.use(initReactI18next).init({
     ns: [...DEFAULT_NAMESPACES],
     interpolation: { escapeValue: false },
     react: { useSuspense: false },
-    compatibilityJSON: 'v4'
+    // i18next 27 falls back to the key on an empty string; home.subtitle is empty on purpose.
+    returnEmptyString: true
 });
 
 export default i18next;

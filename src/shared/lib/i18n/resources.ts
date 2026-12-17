@@ -12,6 +12,8 @@ import type todoEn from '@/shared/locales/en/todo.json';
 declare module 'i18next' {
     interface CustomTypeOptions {
         defaultNS: 'common';
+        // Mirrors the runtime `returnEmptyString` in `index.ts`.
+        returnEmptyString: true;
         resources: {
             common: typeof commonEn;
             errors: typeof errorsEn;
