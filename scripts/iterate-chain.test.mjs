@@ -26,7 +26,8 @@ const hookCommands = readFileSync('.husky/pre-commit', 'utf8')
     .map((match) => match[1]);
 
 // Every check the commit hook runs, and the step of the iterate chain that finds the same refusal first.
-// A hook command with no row here fails the last case: add its iterate counterpart, or say why it has none.
+// A hook command with no row here fails the "runs every check" case: add its iterate counterpart, or say why it has none.
+// A row the hook lost fails the last case: the table pins both directions.
 // The sibling and docs checks have none: the commit hook is their one place, and the iterate chain
 // does not run them.
 // The repo-wide oxlint, format and type passes are not the hook's: the push runs them (verify:ci).
@@ -87,6 +88,15 @@ describe('the iterate chain', () => {
                     `counterpart of "${command}" is not a step`
                 );
             }
+        }
+    });
+
+    it('still finds in the hook every command the table names, so a check dropped from the hook fails here', () => {
+        for (const command of Object.keys(HOOK_COUNTERPART)) {
+            assert.ok(
+                hookCommands.includes(command),
+                `the table names "${command}", the hook no longer does`
+            );
         }
     });
 });
