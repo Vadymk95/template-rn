@@ -82,7 +82,7 @@ describe('expandSteps', () => {
             expandSteps(scripts(), target).map((step) => [step.command, ...step.args].join(' '));
 
         assert.ok(lines('verify:ci').includes('node scripts/check-test-siblings.mjs --range'));
-        assert.ok(lines('verify:iter').includes('node scripts/check-test-siblings.mjs --changed'));
+        assert.ok(lines('verify:iter').includes('node scripts/lint-changed.mjs'));
         for (const target of ['verify:ci', 'verify:iter']) {
             assert.ok(!lines(target).join('\n').includes('npm run'), target);
         }

@@ -27,11 +27,13 @@ const hookCommands = readFileSync('.husky/pre-commit', 'utf8')
 
 // Every check the commit hook runs, and the step of the iterate chain that finds the same refusal first.
 // A hook command with no row here fails the last case: add its iterate counterpart, or say why it has none.
+// The sibling and docs checks have none: the commit hook is their one place, and the iterate chain
+// does not run them.
 // The repo-wide oxlint, format and type passes are not the hook's: the push runs them (verify:ci).
 const HOOK_COUNTERPART = {
     'npx --no-install lint-staged': null,
-    'node scripts/check-test-siblings.mjs': 'node scripts/check-test-siblings.mjs --changed',
-    'node scripts/docs-trigger.mjs': 'node scripts/docs-trigger.mjs',
+    'node scripts/check-test-siblings.mjs': null,
+    'node scripts/docs-trigger.mjs': null,
     // Only named in the hook's remedy message.
     'npm run fix': null
 };
@@ -64,17 +66,6 @@ describe('the iterate chain', () => {
             iterateSteps.filter((step) => /(^|\s)jest(\s|$)/.test(step)),
             []
         );
-    });
-
-    it('checks the siblings of the changed files, the format of the changed files and the docs drift', () => {
-        for (const step of [
-            'node scripts/check-test-siblings.mjs --changed',
-            'node scripts/format-changed.mjs',
-            'node scripts/docs-trigger.mjs'
-        ]) {
-            assert.ok(iterateSteps.includes(step), `${step} is not a step`);
-            assert.equal(existsSync(step.split(' ')[1]), true, step);
-        }
     });
 
     it('leaves the repo-wide oxlint, format and type passes to the push', () => {

@@ -229,32 +229,34 @@ describe('the CLI against a real git repository', () => {
         });
     });
 
-    describe('changed mode', () => {
-        it('applies the exempt list of the commit hook', () => {
-            const root = initRepo('siblings-changed-');
+    describe('range mode applies the exempt list of the commit hook', () => {
+        it('lets exempt files through', () => {
+            const root = initRepo('siblings-exempt-');
             write(root, 'src/lib/ok.ts');
             write(root, 'src/lib/ok.test.ts');
             write(root, 'src/lib/legacy.ts');
-            commitAll(root, 'base');
+            const base = commitAll(root, 'base');
             write(root, 'src/shared/lib/constants/routes.ts');
             write(root, 'src/features/todo/index.ts');
             write(root, 'src/app/_layout.tsx');
             write(root, 'src/types/global.d.ts');
             write(root, 'src/lib/api/_exampleQuery.ts');
             write(root, 'src/widgets/todo-workspace/TodoList.tsx');
+            commitAll(root, 'exempt files');
 
-            assert.equal(run(root, ['--changed']).status, 0);
+            assert.equal(run(root, ['--range', '--base', base]).status, 0);
         });
 
-        it('still reports a changed logic file with no test, beside a component that needs none', () => {
-            const root = initRepo('siblings-changed-logic-');
+        it('still reports a logic file with no test, beside a component that needs none', () => {
+            const root = initRepo('siblings-logic-');
             write(root, 'src/lib/ok.ts');
             write(root, 'src/lib/ok.test.ts');
-            commitAll(root, 'base');
+            const base = commitAll(root, 'base');
             write(root, 'src/widgets/todo-workspace/TodoList.tsx');
             write(root, 'src/lib/untested.ts');
+            commitAll(root, 'logic and a component');
 
-            const result = run(root, ['--changed']);
+            const result = run(root, ['--range', '--base', base]);
             assert.equal(result.status, 1);
             assert.ok(result.stderr.includes('src/lib/untested.ts'), result.stderr);
             assert.ok(!result.stderr.includes('TodoList.tsx'), result.stderr);
