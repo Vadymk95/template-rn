@@ -73,7 +73,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
             {
                 image: './assets/splash.png',
                 resizeMode: 'contain',
-                backgroundColor: '#ffffff'
+                backgroundColor: '#ffffff',
+                // Equals COLOR_VALUES.dark.background: change both.
+                dark: { backgroundColor: '#09090B' }
             }
         ]
     ],

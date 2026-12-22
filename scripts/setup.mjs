@@ -1,7 +1,7 @@
 // One-off setup of a new project: npm run setup -- --name my-app --title "My App" --id com.example.myapp
-// Renames the package, the slug, the URL scheme, the display title and the bundle id (also the Android
-// package), installs the git hooks (`.npmrc` turns install scripts off), then deletes itself. Refuses a
-// dirty tree. The icon and splash images are not its job.
+// Renames the package, the slug, the URL scheme, the display title, the bundle id (also the Android
+// package) and the first heading of README.md and AGENTS.md, installs the git hooks (`.npmrc` turns
+// install scripts off), then deletes itself. Refuses a dirty tree. The icon and splash images are not its job.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -42,7 +42,9 @@ const spots = [
     ['app.config.ts', "'Template RN", `'${title}`, 3],
     ['app.config.ts', 'com.example.templatern', id, 3],
     ['app.config.ts', "slug: 'template-rn'", `slug: '${name}'`, 1],
-    ['app.config.ts', "scheme: 'templatern'", `scheme: '${name.replaceAll('-', '')}'`, 1]
+    ['app.config.ts', "scheme: 'templatern'", `scheme: '${name.replaceAll('-', '')}'`, 1],
+    ['README.md', '# template-rn\n', `# ${title}\n`, 1],
+    ['AGENTS.md', '# template-rn ', `# ${name} `, 1]
 ];
 for (const [file, from, , count] of spots) {
     const found = read(file).split(from).length - 1;

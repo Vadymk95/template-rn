@@ -6,50 +6,30 @@ This file is the only rule file. `CLAUDE.md` points here. Code is ground truth: 
 
 ## Commands
 
-The scripts of `package.json`. `npm run verify` is the one check: the pre-push hook and CI both run it.
+The scripts of `package.json`; the obvious ones (`start`, `typecheck`, `lint`, `test`) are not listed. `npm run verify` is the one check: the pre-push hook and CI both run it, and CI then runs `npm run audit`.
 
 ```bash
-npm start              # Expo dev server; press i or a for a simulator or emulator
 npm run prebuild       # expo prebuild --clean: regenerate ios/ and android/ from app.config.ts
-npm run typecheck      # tsc --noEmit
-npm run lint           # ESLint, zero warnings
-npm run format:check   # Prettier, check only
 npm run fix            # eslint --fix, then prettier --write
-npm test               # jest, 2 workers
-npm run test:watch     # jest in watch mode
 npm run test:scripts   # node --test over scripts/: native config guard, Tailwind scan, budget script
-npm run perf:check     # one expo export of both platforms, Hermes bytes against scripts/perf-baseline.json, +5% fails
-npm run perf:baseline  # write the baseline again after a size change you accept
-npm run audit          # npm audit, production dependencies, high and critical
+npm run size           # one expo export of both platforms, Hermes bytes against scripts/bundle-budget.json
+npm run audit          # npm audit, production dependencies, high and critical; CI runs it, verify does not
 npm run hooks:check    # fails when git would skip the hooks
 npm run prepare        # install the git hooks, once after cloning
 npm run doctor         # expo-doctor: dependencies match the SDK; not in verify
-npm run verify         # hooks:check, typecheck, lint, format:check, test, test:scripts, perf:check, audit
+npm run verify         # hooks:check, typecheck, lint, format:check, test, test:scripts, size
 ```
 
 Lint one path with `npx --no-install eslint <path>`, run one test file with `npm test -- <path>`, run a script from another folder with `npm --prefix <dir> run <script>`. Native flows: `maestro test .maestro` (a simulator or device; not in `verify`). The `i` and `a` keys: [Expo CLI](https://docs.expo.dev/more/expo-cli/).
 
-Hooks: `pre-commit` runs lint-staged (autofix of staged files), `commit-msg` runs commitlint, `pre-push` runs `verify` and then gitleaks over the pushed commits when it is installed. CI (`.github/workflows/ci.yml`) has two jobs, `verify` and `secrets`, both required by `.github/ruleset.json`.
+Hooks: `pre-commit` runs lint-staged (autofix of staged files), `commit-msg` runs commitlint, `pre-push` runs `verify` and then gitleaks over the pushed commits when it is installed. CI (`.github/workflows/ci.yml`) has two jobs, `verify` (the script, then the audit) and `secrets`, both required by `.github/ruleset.json`.
 
 ## Tree and import rules
 
-```
-src/app/          routes only: the root layout, route groups such as (tabs), +not-found. Every file is a route
-src/widgets/      screen-sized compositions of features, one folder each (start-guide and todo-workspace are demo)
-src/features/     user actions, one flat folder per feature, its components, hook and constants together (todo is demo)
-src/hooks/        hooks shared by features; the layer lint counts them as features
-src/store/        Zustand stores, one folder per domain (the entities layer)
-src/lib/          infrastructure: query client, logger, secure token, storage keys, api/ (schema-checked fetch)
-src/shared/       ui/ primitives, one folder each with its test; lib/ i18n and theme tokens; locales/{lng}/{ns}.json
-src/test/         jest setup and the helpers the kept tests import
-src/env.ts        the one reader of EXPO_PUBLIC_* (Zod)
-tooling/          eslint-plugin-template: no process.env outside env.ts, no raw copy in UI
-.maestro/         native flows, outside verify
-scripts/          check-hooks, setup, the bundle budget, the script specs
-```
+Imports run downward only: `src/app` (routes) > `src/widgets` > `src/features` and `src/hooks` > `src/store` > `src/lib` and `src/shared` (`ui/` primitives, `lib/` i18n and theme tokens, `locales/{lng}/{ns}.json`). Beside them: `src/env.ts` (the one reader of `EXPO_PUBLIC_*`, Zod), `src/test/` (jest setup and helpers), `tooling/` (an ESLint rule against raw copy in UI props), `scripts/`, `.maestro/` (native flows, outside verify). `todo`, `start-guide` and `todo-workspace` are demo code.
 
 - `src/app` holds only route modules: expo-router loads every file there as a route and warns on one with no default export (`src/test/app/routeModules.test.ts` fails it). A shared component goes to `src/widgets` or `src/shared`.
-- Layers run `app` > `widgets` > `features` (`src/features`, `src/hooks`) > entities (`src/store`) > shared (`src/lib`, `src/shared`), downward only. App and widgets do not import stores: a screen reads store state through a hook. `boundaries/dependencies` in `eslint.config.mjs` fails each break.
+- App and widgets do not import stores: a screen reads store state through a hook. `boundaries/dependencies` in `eslint.config.mjs` fails each break of the direction above.
 - `@/` alias only, never `../../`. `tsconfig.json` `paths` is the one definition: add no `babel-plugin-module-resolver`, and keep `types: ["jest", "node"]`.
 - Every user-visible string goes through `t()`, JSON under `src/shared/locales/` (only the init-failure screen is English in code). Colours are a NativeWind class, or `COLOR_VALUES` from `src/shared/lib/theme/colors.ts` where an API needs a real value; raw hex elsewhere under `src/` fails lint. `COLOR_VALUES` and the HSL variables in `global.css` are two hand-kept copies: change both, light and dark. `no-magic-numbers` is on across `src/**` (`-1 0 1 2 100 1000` and enum, index and default positions are free; exempt: `src/shared/lib/theme/**`, tests, root configs).
 - Components are arrows with explicit props and return types (`const Screen = (): ReactElement => ...; export default Screen`), callback props in property style; ESLint enforces both. Logic of a heavy screen goes to a `useComponentName.ts` beside it.
@@ -62,9 +42,9 @@ scripts/          check-hooks, setup, the bundle budget, the script specs
 - **Env**: all runtime config through `src/env.ts`; never read `process.env.*` elsewhere (lint). **Logger**: never raw `console.error`; `logger.error(message, error, context)`. Release builds strip `console.*` except `warn` and `error` (`babel.config.js`), and the logger writes only through those.
 - **Forms**: a small form uses `useState` as `TodoEditDialog` does; a form with several fields adds `react-hook-form` with `zodResolver`. **Stores**: Zustand read with plain selectors, `useStore((s) => s.field)`, `useShallow` for several fields.
 - **Server data** lives in TanStack Query, client state in Zustand; never copy an API answer into a store. `safeFetch(path, schema, init)` and `safeFetchQueryFn(path, schema)` in `src/lib/api` take a path, never a URL: the client builds the address from `EXPO_PUBLIC_API_URL`, so the token can only go to our own API. They parse every answer with a Zod schema, send `Authorization: Bearer <token>` from `getAuthToken` when a token exists, and throw `HttpError` (non-2xx) or `SchemaValidationError`; the query client's retry skips 4xx.
-- **Accessibility**: every interactive primitive in `src/shared/ui` calls `expectAccessibleControl` (`src/test/a11y.ts`) in its own test, and `src/test/uiA11yCoverage.test.ts` fails a new Pressable or TextInput primitive that does not. The accessibility check lives in tests, not in lint. Cap a summary line (`numberOfLines`, `ellipsizeMode`); never `allowFontScaling={false}`.
-- **Tests**: Jest, jest-expo, RNTL 14, mocks in `src/test/setup.ts`. A new native module needs a mock there or every suite that imports it fails. The `react-i18next` mock returns the key (`namespace:key`): assert on keys, never on English copy. Queries skip accessibility-hidden nodes: pass `{ includeHiddenElements: true }` for one you hid on purpose.
-- **Samples**: a form with a refusal (empty trimmed title keeps the typed text and shows the message; a save shows the trimmed value) is `TodoEditDialog` in `src/features/todo`. A request with a schema is `safeFetch`. Both are demo code a fork replaces. This template has no server and no reload: there is no saved-then-reloaded test.
+- **Accessibility**: every interactive primitive in `src/shared/ui` calls `expectAccessibleControl` (`src/test/a11y.ts`) in its own test. The accessibility check lives in tests, not in lint. Cap a summary line (`numberOfLines`, `ellipsizeMode`); never `allowFontScaling={false}`.
+- **Tests**: Jest, jest-expo, RNTL 14, mocks in `src/test/setup.ts`. A new native module needs a mock there or every suite that imports it fails. The `react-i18next` mock returns the key (`namespace:key`): assert on keys, never on English copy, except the path test, which reads the real texts on purpose. Queries skip accessibility-hidden nodes: pass `{ includeHiddenElements: true }` for one you hid on purpose.
+- **Samples**: a form with a refusal (empty trimmed title keeps the typed text and shows the message; a save shows the trimmed value) is `TodoEditDialog` in `src/features/todo`. A request with a schema is `safeFetch`. A path test (real routes, i18n and stores, English texts) is `src/test/app/appRoutes.test.tsx`. All are demo code a fork replaces. This template has no server and no reload: there is no saved-then-reloaded test.
 
 ## Product before scaffolding
 
@@ -103,14 +83,14 @@ Pure computation that decides money, dates, access or a status is a utility with
 - **RNTL 14 is async**: `render`, `renderHook`, `fireEvent`, `act` and `unmount` return promises, always `await` them. An un-awaited `unmount()` poisons the next test.
 - **Tokens go to `expo-secure-store`** ([encrypted on the device](https://docs.expo.dev/versions/latest/sdk/securestore/)), never AsyncStorage. A token in a store's `partialize` is a plaintext leak; `src/store/user/userStore.test.ts` fails it.
 - **`QueryClientAppStateBridge`** (`src/lib/queryClient.ts`) stays mounted from the root layout, or queries never refetch when the app returns to the foreground: native apps emit no window focus.
-- **Root layout order**: `GestureHandlerRootView`, `SafeAreaProvider`, the i18n gate (error screen, loading, then `I18nextProvider`), `QueryClientProvider`, the root `Stack`. `QueryClientProvider` stays inside the i18n gate, so no screen queries before `t()` exists. `ErrorBoundary` is re-exported by name from the layout, as Expo Router expects of a route ([error handling](https://docs.expo.dev/router/error-handling/)).
+- **Root layout order**: `GestureHandlerRootView` (kept: `react-native-drawer-layout`, a dependency of Expo Router, requires `react-native-gesture-handler`), the i18n gate (error screen, nothing drawn while loading, then `I18nextProvider`), `QueryClientProvider`, `ThemeProvider` (the navigator theme from `COLOR_VALUES`, per scheme: without it a dark screen flashes white), the root `Stack`. Add no `SafeAreaProvider`: the router has one. `QueryClientProvider` stays inside the i18n gate, so no screen queries before `t()` exists. `ErrorBoundary` is re-exported by name from the layout, as Expo Router expects of a route ([error handling](https://docs.expo.dev/router/error-handling/)).
 - **`EXPO_PUBLIC_*` is inlined into the bundle and is not secret** ([Expo](https://docs.expo.dev/guides/environment-variables/)). A new variable goes in `.env.example`, the schema and `runtimeEnv` in `src/env.ts`, and Metro is restarted.
 - **Native packages are SDK-pinned**: install with `npx expo install <pkg>`, repair with `npx expo install --fix`; versions never come from `npm outdated`, and `npm audit fix --force` rolls Expo back.
 - **ESLint 10**: `settings.react.version` is a literal in the last block of `eslint.config.mjs`; `eslint-config-expo` sets `'detect'`, which crashes every React rule. Never set it back.
 - **Install scripts are off** (`.npmrc` `ignore-scripts=true`), so husky does not install itself: `npm run prepare` once after cloning, or a push runs no gate; `hooks:check` fails loudly without them. `min-release-age=3` blocks a package younger than three days.
-- **Jest does not reset mocks between tests** (measured: `resetMocks` wipes the safe-area, async-storage and splash mocks). A test that sets a return value, a spy or a `...Once` value resets it itself. `jest.testMatch` keeps Jest 29's default, or Jest 30 collects the `node:test` specs under `scripts/`.
+- **Jest does not reset mocks between tests** (measured: `resetMocks` wipes the async-storage and splash mocks). A test that sets a return value, a spy or a `...Once` value resets it itself. `jest.testMatch` keeps Jest 29's default, or Jest 30 collects the `node:test` specs under `scripts/`.
 - **Cleartext HTTP stays off**: `usesCleartextTraffic` and the `NSAllowsArbitraryLoads` family may appear in `app.config.ts` only as `false`; `scripts/native-config.test.mjs` reads the file as text and fails on any other mention.
-- **Advisories close with capped override floors** in `package.json` `overrides`: `">=fixed <next-major"`. Never write a floor without a cap: it ages into the next vulnerable range. Never remove a floor to quiet npm.
+- **Advisories**: refresh the lock inside the declared range first (`npm update <package>`). An override only when no fixed version fits the range of the package that asks for it, and then keyed to that package (`"parent": { "child": ">=fixed <next-major" }`), never a floor for the whole tree.
 
 ## Held packages
 
@@ -122,7 +102,7 @@ Held: `expo` and the SDK list, `jest` 30, `@babel/core` 7, `tailwindcss` 3.4, `t
 
 ## Bans for agents
 
-- **What an agent may not do:** read .env files but the example, force push (a `+branch` refspec too), `--no-verify` or `-n` on a commit, `--no-verify` on a push, `git reset --hard`, `git clean -f`, edit the file that holds the agent-side limits, or edit a gate file without asking first. A deny rule is no security boundary (`sh -c`, a full binary path, `grep -r` walk past it), the required check on the default branch is.
+- **What an agent may not do:** read .env files but the example, force push (a `+branch` refspec or `git -C <dir> push --force` too), `--no-verify` or `-n` on a commit, `--no-verify` on a push, `git reset --hard`, `git clean -f`, edit the file that holds the agent-side limits, or edit a gate file without asking first. A deny rule is no security boundary (`sh -c`, a full binary path, `grep -r` walk past it), the required check on the default branch is.
 - Gate files: the `package.json` scripts, `overrides` and jest block, `.husky/`, `.github/workflows/`, `.github/ruleset.json`, `.npmrc`, and the ESLint, TypeScript and commitlint configs.
 - An agent never runs the `--min-release-age=0` install; the operator runs the bypass install. Never lower `min-release-age` in `.npmrc`.
 - **Zero warnings** (`eslint --max-warnings 0`): fix the cause; never downgrade a rule or sprinkle `eslint-disable`. A directive that must stay names its rules and carries `-- reason`. A rule wrong for a class of files gets a documented file-scoped override (`eslint.config.mjs`).

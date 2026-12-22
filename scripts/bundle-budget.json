@@ -1,0 +1,7 @@
+{
+    "_description": "Hermes bundle limit per platform, whole KB (1 KB = 1024 bytes): measured + at most 5%. Written by hand; edit it in the change that grows the bundle. See DECISIONS.md.",
+    "limitsKb": {
+        "ios": 4476,
+        "android": 4465
+    }
+}

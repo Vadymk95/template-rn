@@ -14,6 +14,19 @@ import reactWebApi from 'eslint-plugin-react-web-api';
 import templatePlugin from './tooling/eslint-plugin-template/index.mjs';
 import tseslint from 'typescript-eslint';
 
+const noToSorted = {
+    property: 'toSorted',
+    message:
+        'Array#toSorted is not available in Hermes on Expo SDK 57 or 58. Copy, then sort: `[...items].sort(...)`.'
+};
+
+// Catches `process.env.X` and `process.env['X']` alike: both contain the `process.env` member.
+const noProcessEnv = {
+    object: 'process',
+    property: 'env',
+    message: 'Read runtime configuration through `@/env` instead of `process.env`.'
+};
+
 // v7: element descriptors are FOLDER-scoped (patterns without file extensions;
 // partialMatch: false anchors them at the project root). src/env.ts cannot be
 // an element in v7 (single files are not classifiable) — acceptable gap: its
@@ -317,14 +330,15 @@ export default tseslint.config(
         files: ['src/**/*.{ts,tsx}'],
         ignores: ['**/*.{test,spec}.{ts,tsx}', 'src/test/**'],
         rules: {
-            'no-restricted-properties': [
-                'error',
-                {
-                    property: 'toSorted',
-                    message:
-                        'Array#toSorted is not available in Hermes on Expo SDK 57 or 58. Copy, then sort: `[...items].sort(...)`.'
-                }
-            ]
+            'no-restricted-properties': ['error', noToSorted, noProcessEnv]
+        }
+    },
+    // The two files that may read the environment keep only the `toSorted` ban: a later block for
+    // the same rule replaces the earlier options, it does not add to them.
+    {
+        files: ['src/env.ts', 'src/lib/logger.ts'],
+        rules: {
+            'no-restricted-properties': ['error', noToSorted]
         }
     },
     // ─── Token tables define the numbers; naming them would be indirection ──
@@ -335,16 +349,6 @@ export default tseslint.config(
         files: ['src/shared/lib/theme/**/*.ts'],
         rules: {
             '@typescript-eslint/no-magic-numbers': 'off'
-        }
-    },
-    {
-        files: ['src/**/*.{ts,tsx}'],
-        ignores: ['src/env.ts', 'src/lib/logger.ts', '**/*.{test,spec}.{ts,tsx}', 'src/test/**'],
-        plugins: {
-            template: templatePlugin
-        },
-        rules: {
-            'template/no-process-env-outside-env': 'error'
         }
     },
     {

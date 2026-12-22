@@ -8,7 +8,6 @@ import { QueryClientAppStateBridge, queryClient } from '@/lib/queryClient';
 describe('queryClient', () => {
     it('exports a configured TanStack Query client', () => {
         expect(queryClient.getDefaultOptions().queries?.staleTime).toBe(60_000);
-        expect(queryClient.getDefaultOptions().queries?.gcTime).toBe(5 * 60_000);
         const retry = queryClient.getDefaultOptions().queries?.retry;
         expect(typeof retry).toBe('function');
         const retryFn = retry as (failureCount: number, error: Error) => boolean;

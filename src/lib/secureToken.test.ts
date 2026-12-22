@@ -1,7 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
 import { clearAuthToken, getAuthToken, setAuthToken } from '@/lib/secureToken';
-import { SECURE_STORAGE_KEYS } from '@/lib/storageKeys';
 
 describe('secureToken', () => {
     beforeEach(() => {
@@ -10,25 +9,22 @@ describe('secureToken', () => {
 
     it('setAuthToken writes to SecureStore under a stable key', async () => {
         await setAuthToken('secret');
-        expect(SecureStore.setItemAsync).toHaveBeenCalledWith(
-            SECURE_STORAGE_KEYS.authToken,
-            'secret'
-        );
+        expect(SecureStore.setItemAsync).toHaveBeenCalledWith('auth_token', 'secret');
     });
 
     it('getAuthToken reads from the same key', async () => {
         (SecureStore.getItemAsync as jest.Mock).mockResolvedValueOnce('stored');
         await expect(getAuthToken()).resolves.toBe('stored');
-        expect(SecureStore.getItemAsync).toHaveBeenCalledWith(SECURE_STORAGE_KEYS.authToken);
+        expect(SecureStore.getItemAsync).toHaveBeenCalledWith('auth_token');
     });
 
     it('clearAuthToken deletes the same key', async () => {
         await clearAuthToken();
-        expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith(SECURE_STORAGE_KEYS.authToken);
+        expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith('auth_token');
     });
 
     it('setAuthToken still delegates when token is empty string (caller decides validity)', async () => {
         await setAuthToken('');
-        expect(SecureStore.setItemAsync).toHaveBeenCalledWith(SECURE_STORAGE_KEYS.authToken, '');
+        expect(SecureStore.setItemAsync).toHaveBeenCalledWith('auth_token', '');
     });
 });

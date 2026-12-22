@@ -25,9 +25,7 @@ Thumbs.db
 # IDE
 .idea/
 .vscode/*
-!.vscode/settings.json
 !.vscode/extensions.json
-!.vscode/tasks.json
 
 # AI agents (local scratch)
 .claude/

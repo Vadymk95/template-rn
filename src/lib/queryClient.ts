@@ -14,7 +14,6 @@ import { AppState, Platform } from 'react-native';
 
 const MINUTE_MS = 60_000;
 const STALE_MINUTES = 1;
-const GC_MINUTES = 5;
 
 // A 4xx is the server telling us the request itself is wrong; retrying sends the
 // same wrong request again. 5xx and transport failures are the retryable class.
@@ -47,7 +46,6 @@ export const queryClient = new QueryClient({
     defaultOptions: {
         queries: {
             staleTime: STALE_MINUTES * MINUTE_MS,
-            gcTime: GC_MINUTES * MINUTE_MS,
             retry: (failureCount, error) => {
                 const status = getErrorStatus(error);
                 if (
@@ -58,8 +56,7 @@ export const queryClient = new QueryClient({
                     return false;
                 }
                 return failureCount < 2;
-            },
-            refetchOnWindowFocus: true
+            }
         }
     }
 });

@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
 import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { cn } from '@/lib/utils';
 import { SPACING_TOKENS } from '@/shared/lib/theme/tokens';
@@ -20,10 +19,10 @@ export const Screen = ({
     contentClassName,
     contentContainerStyle
 }: ScreenProps): ReactElement => {
-    const insets = useSafeAreaInsets();
+    // The header and the tab bar already take the safe-area insets; a screen with neither adds its own.
     const baseContentStyle: ViewStyle = {
-        paddingTop: insets.top + SPACING_TOKENS.lg,
-        paddingBottom: insets.bottom + SPACING_TOKENS['2xl'],
+        paddingTop: SPACING_TOKENS.lg,
+        paddingBottom: SPACING_TOKENS['2xl'],
         paddingHorizontal: SPACING_TOKENS.lg,
         gap: SPACING_TOKENS.lg,
         flexGrow: 1
@@ -33,6 +32,7 @@ export const Screen = ({
         return (
             <ScrollView
                 className={cn('flex-1 bg-background', className)}
+                contentInsetAdjustmentBehavior="automatic"
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
             >

@@ -4,7 +4,7 @@
     "private": true,
     "main": "expo-router/entry",
     "engines": {
-        "node": ">=24.14.1",
+        "node": ">=24.15.0",
         "npm": ">=11.10.0"
     },
     "scripts": {
@@ -17,13 +17,12 @@
         "test": "jest --maxWorkers=2",
         "test:watch": "jest --watch",
         "test:scripts": "node --test --test-concurrency=2 scripts/*.test.mjs",
-        "perf:check": "node scripts/capture-bundle-metrics.mjs --check",
-        "perf:baseline": "node scripts/capture-bundle-metrics.mjs --write-baseline",
+        "size": "node scripts/check-bundle-budget.mjs",
         "audit": "npm audit --omit=dev --audit-level=high",
         "hooks:check": "node scripts/check-hooks.mjs",
         "prepare": "husky",
         "setup": "node scripts/setup.mjs",
-        "verify": "npm run hooks:check && npm run typecheck && npm run lint && npm run format:check && npm test && npm run test:scripts && npm run perf:check && npm run audit",
+        "verify": "npm run hooks:check && npm run typecheck && npm run lint && npm run format:check && npm test && npm run test:scripts && npm run size",
         "doctor": "expo-doctor"
     },
     "dependencies": {
@@ -118,16 +117,11 @@
             "<rootDir>/src/test/setup.ts"
         ],
         "transformIgnorePatterns": [
-            "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|nativewind|react-native-css-interop|react-native-reanimated|react-native-worklets|@t3-oss/.*))"
+            "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|nativewind|react-native-css-interop|react-native-reanimated|react-native-worklets|@t3-oss/.*|standard-navigation))"
         ]
     },
     "overrides": {
         "react-dom": "19.3.0",
-        "uuid": ">=11.1.1 <15",
-        "brace-expansion": ">=5.0.12 <6",
-        "fast-uri": ">=4.1.2 <5",
-        "handlebars": ">=4.7.10 <5",
-        "node-forge": ">=1.4.1 <2",
         "parse5": ">=8.1.1 <9",
         "plist": ">=5.0.1 <6",
         "eslint-plugin-react": {
@@ -135,14 +129,6 @@
         },
         "eslint-plugin-import": {
             "eslint": "$eslint"
-        },
-        "expo-router": {
-            "nanoid": ">=3.3.18 <4"
-        },
-        "js-yaml@^3": ">=3.15.1 <4",
-        "js-yaml@^4": ">=4.3.1 <5",
-        "postcss": {
-            "nanoid": ">=3.3.18 <4"
         }
     }
 }
