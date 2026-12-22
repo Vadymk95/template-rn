@@ -1,7 +1,7 @@
 {
     "title": "A React Native starter with its checks already wired",
     "description": "Expo Router, React Native, strict TypeScript, NativeWind and Jest, with one check, npm run verify, at push and in CI.",
-    "seed": "This screen is the template seed: replace it with the first real screen.",
+    "seed": "This screen is a placeholder: replace it with your first real screen.",
     "inside": {
         "title": "What's inside",
         "expo": "Expo with file-based routing, typed routes and Continuous Native Generation",

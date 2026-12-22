@@ -12,7 +12,7 @@ Press **Use this template**, then choose **Private**. Do not press Fork: a fork 
     npm install && npm run setup -- --name my-app --title "My App" --id com.example.myapp
     ```
 
-    `--id` is a reverse domain you own: it becomes the iOS bundle identifier and the Android package. Setup rewrites the package name, slug, URL scheme, display title and identifiers in `app.config.ts` and the package name, installs the git hooks (`.npmrc` turns install scripts off, so `npm install` alone installs none), then deletes itself. It refuses a dirty working tree. Review `git diff`, then commit.
+    `--id` is a reverse domain you own: it becomes the iOS bundle identifier and the Android package. Setup rewrites the slug, URL scheme, display title and identifiers in `app.config.ts` and the package name (version back to 0.1.0), installs the git hooks (`.npmrc` turns install scripts off, so `npm install` alone installs none), then deletes itself. It refuses a dirty working tree. Review `git diff`, then commit.
 
 <!-- template:end -->
 
