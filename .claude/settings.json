@@ -23,6 +23,7 @@
             "Edit(/.github/ruleset.json)",
             "Edit(/.npmrc)",
             "Edit(/scripts/check-*.mjs)",
+            "Edit(/scripts/bundle-budget.json)",
             "Edit(/tsconfig*.json)",
             "Edit(/eslint.config.mjs)",
             "Edit(/src/test/setup.ts)",

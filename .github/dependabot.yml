@@ -19,7 +19,7 @@ updates:
           minor-and-patch:
               update-types: ['minor', 'patch']
       # Every ignore is a version hold: lift it when its reason is gone, or it withholds security patches.
-      # The reasons are in AGENTS.md (Held packages).
+      # The reasons are in .cursor/brain/DECISIONS.md.
       ignore:
           # The Expo SDK owns the native stack: `npx expo install --fix` is the only valid updater.
           - dependency-name: 'expo'

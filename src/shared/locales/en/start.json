@@ -17,6 +17,6 @@
         "title": "First steps",
         "prepare": "installs the git hooks; lifecycle scripts are off by design",
         "dev": "starts the Expo dev server; press i or a for a simulator or emulator",
-        "verify": "every check: types, lint, format, tests, the bundle budget, the audit"
+        "verify": "every check: types, lint, format, tests, the bundle budget"
     }
 }

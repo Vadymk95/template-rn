@@ -4,9 +4,8 @@ import { renderRouter } from 'expo-router/testing-library';
 import * as SplashScreen from 'expo-splash-screen';
 import type { ReactElement } from 'react';
 
-// The real router, real layouts, real i18n and real stores: the shared setup mocks the first two for
-// unit tests, so they are put back here. Only native modules stay mocked.
-jest.mock('expo-router', () => jest.requireActual('expo-router'));
+// The real router, real layouts, real i18n and real stores: the shared setup mocks react-i18next for
+// unit tests, so it is put back here. Only native modules stay mocked.
 jest.mock('react-i18next', () => jest.requireActual('react-i18next'));
 jest.mock('../../../global.css', () => ({}));
 
