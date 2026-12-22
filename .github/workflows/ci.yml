@@ -1,16 +1,12 @@
 name: CI
 
 # Pull requests into the default branch only: there is no `push` trigger, so a merge starts no run of its
-# own; the checks ran on the pull request that carried it.
-#
-# The lean profile (one person with agents, a Free plan with a monthly minute allowance): the full gate runs
-# on the author's machine in the pre-push hook, so a pull request pays here for what only a clean machine
-# can prove, in ONE short job: a clean install, the Hermes bundle budget (it exports both platforms, so it
-# is the build) and the secret scan over every commit. The second job, the full `verify:ci` chain, runs only
-# for a Dependabot pull request: that one never passes through a local push, and it scans and installs
-# inside the chain, so `build` skips it. Both jobs key on the pull request author, with opposite operators,
-# so exactly one of them runs on any pull request. A skipped required job reports success, so that `if:` is
-# what lets a Dependabot pull request through `build` unchecked; `verify` is the check that replaces it there.
+# own. Two jobs, both required by .github/ruleset.json, neither with an `if`: a skipped job reports
+# success, so a condition on a required check is a hole.
+#   verify:  the same `npm run verify` the pre-push hook runs (it includes the Hermes bundle budget),
+#            then the dependency audit, which a push does not wait for.
+#   secrets: gitleaks over the whole history.
+
 on:
     pull_request:
         branches: [main, master]
@@ -24,47 +20,48 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
-    build:
-        if: github.event.pull_request.user.login != 'dependabot[bot]'
+    verify:
         runs-on: ubuntu-latest
-        timeout-minutes: 15
-        permissions:
-            contents: read
+        timeout-minutes: 25
+        env:
+            # Git hooks are a developer-machine install; `npm run hooks:check` skips itself when CI is set.
+            HUSKY: '0'
 
         steps:
-            - name: Checkout
-              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Setup Node
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci --ignore-scripts
+
+            - name: Verify
+              run: npm run verify
+
+            - name: Audit
+              run: npm run audit
+
+    secrets:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   # gitleaks needs commit history to scan past commits, not just HEAD.
                   fetch-depth: 0
                   persist-credentials: false
 
-            - name: Setup Node
-              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-              with:
-                  node-version-file: .nvmrc
-                  cache: npm
-
-            # Same npm pin and reason as the `verify` job below.
-            - name: Upgrade npm to ^11.14 (cross-platform optional binaries fix)
-              run: npm install -g npm@^11.14.0
-
-            - name: Install
-              run: npm ci --ignore-scripts
-
-            # The Hermes bundle budget (`perf:check`: a full `expo export` for both platforms, compared
-            # with scripts/perf-baseline.json). The export is this repository's production build, so it
-            # is the build step; the push leaves it out because it is the heaviest single stage the repo
-            # has (scripts/gate-tiers.json ci.allowedRunSteps says so). Run it locally with
-            # `npm run perf:check`.
-            - name: Build and bundle budget (Hermes bytecode, both platforms)
-              run: npm run perf:check
-
             - name: Install gitleaks
-              # The official release tarball, held to a pinned SHA-256 before anything is
-              # extracted: a tag can be retargeted, a checksum cannot. Only the binary is
-              # extracted. To bump gitleaks, change both env values together: the SHA-256
-              # is the `linux_x64` line of that release's `gitleaks_<version>_checksums.txt`.
+              # The official release tarball, held to a pinned SHA-256 before anything is extracted: a tag
+              # can be retargeted, a checksum cannot. To bump gitleaks, change both env values together; the
+              # SHA-256 is the `linux_x64` line of that release's `gitleaks_<version>_checksums.txt`.
               shell: bash
               env:
                   GITLEAKS_VERSION: 8.30.1
@@ -75,84 +72,8 @@ jobs:
                   tar --extract --gzip --file "${RUNNER_TEMP}/gitleaks.tar.gz" --directory "${RUNNER_TEMP}" gitleaks
 
             - name: Run gitleaks
-              # No `--log-opts`: every commit of the checkout. A finding exits 1 and fails
-              # the job; the secret itself is redacted in the log.
+              # No `--log-opts`: every commit of the checkout. A finding exits 1 and fails the job; the
+              # secret itself is redacted in the log.
               shell: bash
               run: |
                   "${RUNNER_TEMP}/gitleaks" git --redact --verbose --exit-code 1
-
-    # The full chain, for a Dependabot pull request only. The author comes from the event payload, not
-    # `github.actor`: a push to the branch by someone else must not pass for Dependabot's. A skipped job
-    # reports success, so the required check of the same name is met on every other pull request.
-    verify:
-        if: github.event.pull_request.user.login == 'dependabot[bot]'
-        runs-on: ubuntu-latest
-        timeout-minutes: 15
-        permissions:
-            contents: read
-
-        steps:
-            - name: Checkout
-              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  # Depth 2: the lock-age check compares the lockfile with HEAD~1 and the
-                  # sibling-tests range check falls back to HEAD~1 as its base in CI; a
-                  # private fork's persist-credentials: false means neither can fetch the parent itself.
-                  fetch-depth: 2
-                  persist-credentials: false
-
-            - name: Setup Node
-              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-              with:
-                  node-version-file: .nvmrc
-                  cache: npm
-
-            # `.nvmrc` holds the floor (24.14.1), so setup-node installs exactly that, and
-            # it bundles npm 11.11.0, older than 11.14.0. That npm has the
-            # long-standing cross-platform optional-binaries bug (npm/cli#4828): lock
-            # files generated on macOS arm64 fail Linux CI with EUSAGE "Missing:
-            # <pkg>-linux-x64-gnu from lock file" for native bindings (@expo/ngrok-bin,
-            # @unrs/resolver-binding, etc.). Both that bug and a later peerOptional
-            # regression (npm/cli#9249, 2026-04-17: peerOptional deps marked extraneous
-            # and removed, present in the npm 11.12.1 that Node 24.15.0 bundles) are
-            # fully restored in npm 11.14.0 (2026-05-06) via arborist 9.5.0. The step
-            # exists only because `.nvmrc` sits at the floor: Node 24.18.0 is the first
-            # release that bundles npm >= 11.14.0 (11.16.0), so once `.nvmrc` is raised
-            # to 24.18 or later this step and its pin can be deleted. Pin to ^11.14.0
-            # explicitly — npm@latest would track future majors that may regress again.
-            - name: Upgrade npm to ^11.14 (cross-platform optional binaries fix)
-              run: npm install -g npm@^11.14.0
-
-            # `.npmrc` sets ignore-scripts=true as a supply-chain guard; repeating
-            # it on the command line means a change to that file cannot silently
-            # re-enable install scripts in CI.
-            - name: Install
-              run: npm ci --ignore-scripts
-
-            # ONE step over the script the push runs as the gate. A new check belongs
-            # in the gate (offline, or network-bound where it needs the network) — never only
-            # here, or a green local gate stops meaning a green pipeline.
-            - name: Verify contract (the CI gate chain, stages in scripts/gate-tiers.json)
-              run: npm run verify:ci
-
-            # Expo doctor checks live external SDK/package state and can go red with
-            # no code change (drift). Advisory, not a PR gate (tooling /consilium
-            # 2026-07-21): it still runs and surfaces in the log, but does not block.
-            - name: Expo doctor (SDK health, advisory)
-              run: npm run doctor
-              continue-on-error: true
-
-    # NO dependency-review job, and this is a measurement rather than an omission. It was here, and
-    # it could never pass: the action answers "Dependency review is not supported on this repository.
-    # Please ensure that Dependency graph is enabled", and the Dependency graph is not available to
-    # this private repository on this plan - enabling it through the API on 2026-09-13 changed
-    # nothing and the rerun failed identically.
-    #
-    # It had been red since the day it was added, and nobody saw it, because every change went
-    # straight to master where pull-request jobs never run. The first pull request this repository
-    # ever opened surfaced it in five seconds. A check that cannot pass is worse than no check: it
-    # trains everyone to read red as normal.
-    #
-    # Bring it back the day the repository becomes public, or the plan gains the Dependency graph.
-    # The job body was four steps and is one `git revert` away; nothing about it was wrong except
-    # that the platform underneath it was not there.

@@ -1,7 +1,6 @@
-export default {
+const config = {
     extends: ['@commitlint/config-conventional'],
     rules: {
-        'header-max-length': [2, 'always', 96],
         'type-enum': [
             2,
             'always',
@@ -18,6 +17,9 @@ export default {
                 'build',
                 'ci'
             ]
-        ]
+        ],
+        'header-max-length': [2, 'always', 96]
     }
 };
+
+export default config;

@@ -13,6 +13,8 @@ export const COLOR_TOKENS = {
     dangerBorder: 'border-destructive'
 } as const;
 
+// Hand-kept mirror of the HSL variables in `global.css`: change both, light and dark.
+// `danger` is also the error text colour, so it must keep 4.5:1 against `background`.
 export const COLOR_VALUES = {
     light: {
         background: '#FFFFFF',
@@ -23,7 +25,7 @@ export const COLOR_VALUES = {
         textSecondary: '#71717A',
         accent: '#18181B',
         accentForeground: '#FAFAFA',
-        danger: '#EF4444',
+        danger: '#DC2626',
         dangerForeground: '#FAFAFA',
         backdrop: 'rgba(9, 9, 11, 0.45)'
     },
@@ -36,7 +38,7 @@ export const COLOR_VALUES = {
         textSecondary: '#A1A1AA',
         accent: '#FAFAFA',
         accentForeground: '#18181B',
-        danger: '#7F1D1D',
+        danger: '#F87171',
         dangerForeground: '#18181B',
         backdrop: 'rgba(9, 9, 11, 0.65)'
     }

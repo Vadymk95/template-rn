@@ -5,14 +5,5 @@ ios
 android
 coverage
 .bundle-check
-.atlas
 .maestro/reports
 package-lock.json
-
-# Stryker sandboxes: a crashed mutation run leaves one behind, and the gate must not lint a copy of the repo
-.stryker-tmp/
-
-# release-please wrote this file until 2026-12-17, in its own markdown dialect (`*` bullets, no blank
-# line after the heading), and Prettier prefers `-`. The file is kept as history and not reformatted,
-# so the checker stops reading it.
-CHANGELOG.md

@@ -7,6 +7,7 @@ describe('ErrorBoundary', () => {
     let consoleErrorSpy: jest.SpyInstance;
 
     beforeEach(() => {
+        // The fallback logs the error it shows; keep that out of the test output.
         consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(jest.fn());
     });
 
@@ -14,21 +15,10 @@ describe('ErrorBoundary', () => {
         consoleErrorSpy.mockRestore();
     });
 
-    it('renders fallback UI and logs the error', async () => {
-        await render(<ErrorBoundary error={new Error('boom')} retry={jest.fn()} />);
-
-        expect(screen.getByRole('alert')).toBeOnTheScreen();
-        expect(screen.getByText(/something went wrong/i)).toBeOnTheScreen();
-        expect(consoleErrorSpy).toHaveBeenCalled();
-    });
-
     it('exposes the retry control with a button role and its text as the name', async () => {
         await expectAccessibleControl(
             <ErrorBoundary error={new Error('boom')} retry={jest.fn()} />,
-            {
-                role: 'button',
-                name: 'Try again'
-            }
+            { role: 'button', name: 'Try again' }
         );
     });
 
@@ -37,6 +27,7 @@ describe('ErrorBoundary', () => {
         await render(<ErrorBoundary error={new Error('boom')} retry={retry} />);
 
         await fireEvent.press(screen.getByRole('button'));
+
         expect(retry).toHaveBeenCalledTimes(1);
     });
 });

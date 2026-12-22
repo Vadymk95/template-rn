@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, devtools, persist } from 'zustand/middleware';
 
+import { logger } from '@/lib/logger';
 import { clearAuthToken, setAuthToken } from '@/lib/secureToken';
 import { STORAGE_KEYS } from '@/lib/storageKeys';
 
@@ -33,8 +34,12 @@ export const useUserStore = create<UserState>()(
                 name: STORAGE_KEYS.userPersist,
                 storage: createJSONStorage(() => AsyncStorage),
                 partialize: (state) => ({ username: state.username }),
-                onRehydrateStorage: () => (state) => {
-                    state?.setHasHydrated(true);
+                // On a read failure the callback gets no state, so set the flag on the store.
+                onRehydrateStorage: () => (_state, error) => {
+                    if (error) {
+                        logger.error('[user-store] rehydrate failed', error);
+                    }
+                    useUserStore.setState({ _hasHydrated: true });
                 }
             }
         )

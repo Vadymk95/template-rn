@@ -3,7 +3,8 @@ import { act, renderHook } from '@testing-library/react-native';
 import * as SecureStore from 'expo-secure-store';
 
 import { useStoreReady } from '@/hooks/useStoreReady';
-import { SECURE_STORAGE_KEYS, STORAGE_KEYS } from '@/lib/storageKeys';
+import { logger } from '@/lib/logger';
+import { SECURE_STORAGE_KEYS } from '@/lib/storageKeys';
 import { useUserStore } from '@/store/user/userStore';
 
 describe('useUserStore', () => {
@@ -40,7 +41,7 @@ describe('useUserStore', () => {
         await act(async () => {
             await result.current.setUser({ username: 'bob', token: 'super-secret' });
         });
-        const raw = await AsyncStorage.getItem(STORAGE_KEYS.userPersist);
+        const raw = await AsyncStorage.getItem('user');
         expect(raw).toBeTruthy();
         expect(raw).not.toContain('super-secret');
         if (!raw) {
@@ -84,5 +85,21 @@ describe('useUserStore', () => {
         });
         expect(result.current.username).toBeNull();
         expect(useUserStore.getState()._hasHydrated).toBe(true);
+    });
+
+    it('reports hydrated and logs the error when the saved data cannot be read', async () => {
+        const failure = new Error('storage unreadable');
+        const errorLog = jest.spyOn(logger, 'error').mockImplementation(() => undefined);
+        jest.spyOn(AsyncStorage, 'getItem').mockRejectedValueOnce(failure);
+        await act(() => {
+            useUserStore.getState().setHasHydrated(false);
+        });
+
+        await act(async () => {
+            await useUserStore.persist.rehydrate();
+        });
+
+        expect(useUserStore.getState()._hasHydrated).toBe(true);
+        expect(errorLog).toHaveBeenCalledWith(expect.any(String), failure);
     });
 });

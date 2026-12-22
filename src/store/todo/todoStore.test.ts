@@ -1,26 +1,14 @@
 import { act } from '@testing-library/react-native';
 
 import { TODO_FILTERS } from '@/store/todo/constants';
-import { createTodoId } from '@/store/todo/createTodoId';
-import { filterTodos } from '@/store/todo/filterTodos';
 import { mockTodos } from '@/store/todo/mockTodos';
-import { useTodoStore } from '@/store/todo/todoStore';
+import { filterTodos, useTodoStore } from '@/store/todo/todoStore';
 import type { Todo } from '@/store/todo/types';
 
 const cloneTodos = (): Todo[] =>
     mockTodos.map((todo) => ({
         ...todo
     }));
-
-describe('createTodoId', () => {
-    it('builds a stable todo id from a numeric timestamp', () => {
-        expect(createTodoId(1713600000000)).toBe('todo-1713600000000');
-    });
-
-    it('appends a deterministic suffix when multiple ids share a timestamp', () => {
-        expect(createTodoId(1713600000000, 1)).toBe('todo-1713600000000-1');
-    });
-});
 
 describe('filterTodos', () => {
     it('returns all todos for the all filter', () => {

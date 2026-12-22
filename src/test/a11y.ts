@@ -29,8 +29,8 @@ interface AccessibleControlSpec {
  *         name: 'Close'
  *     });
  *
- * `src/test/uiA11yCoverage.test.ts` requires it in the test of every interactive primitive under
- * `src/shared/ui`. Returns the matched element for follow-up assertions.
+ * Each interactive primitive under `src/shared/ui` calls it in its own test. Returns the matched
+ * element for follow-up assertions.
  *
  * The check is made against props and roles. React Native Testing Library cannot measure layout,
  * so touch-target size and contrast are not covered here.

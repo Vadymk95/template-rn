@@ -1,7 +1,7 @@
 # Smoke: launch → Tasks tab → overview → toggle first todo complete → Active filter hides it.
 # Run all flows in folder: maestro test .maestro
 # Single file: maestro test .maestro/smoke.yaml
-# Requires MAESTRO_APP_ID (bundle id, e.g. com.example.templatern) and Maestro CLI.
+# Requires MAESTRO_APP_ID (bundle id, e.g. com.example.myapp) and Maestro CLI.
 # Install: curl -Ls "https://get.maestro.mobile.dev" | bash
 
 appId: ${MAESTRO_APP_ID}

@@ -3,8 +3,6 @@
         "dbaeumer.vscode-eslint",
         "esbenp.prettier-vscode",
         "bradlc.vscode-tailwindcss",
-        "expo.vscode-expo-tools",
-        "oxc.oxc-vscode",
-        "streetsidesoftware.code-spell-checker"
+        "expo.vscode-expo-tools"
     ]
 }

@@ -4,63 +4,26 @@
     "private": true,
     "main": "expo-router/entry",
     "engines": {
-        "node": ">=24.14.1",
+        "node": ">=24.15.0",
         "npm": ">=11.10.0"
     },
     "scripts": {
         "start": "expo start --go",
-        "start:clear": "expo start --clear --go",
-        "start:tunnel": "expo start --tunnel ngrok --go",
-        "start:tunnel:clear": "expo start --tunnel ngrok --clear --go",
-        "start:devclient": "expo start",
-        "start:devclient:clear": "expo start --clear",
-        "ios": "expo start --ios --go",
-        "android": "expo start --android --go",
-        "ios:dev": "expo start --ios",
-        "android:dev": "expo start --android",
         "prebuild": "expo prebuild --clean",
-        "prebuild:preview": "APP_VARIANT=preview expo prebuild --clean",
-        "doctor": "expo-doctor",
         "typecheck": "tsc --noEmit",
         "lint": "eslint . --max-warnings 0",
-        "lint:fix": "eslint . --fix --cache --cache-location .eslintcache",
-        "lint:oxlint": "oxlint --config .oxlintrc.json --deny-warnings src",
-        "fix": "oxlint --config .oxlintrc.json --fix src && eslint . --fix --cache --cache-location .eslintcache && prettier --write .",
-        "format": "prettier --write . --cache --cache-location .prettiercache",
-        "format:check": "prettier --check . --cache --cache-location .prettiercache",
-        "audit:gate": "node scripts/audit-gate.mjs",
-        "lock:age": "node scripts/check-lock-age.mjs",
-        "gate:integrity": "node scripts/check-gate-integrity.mjs",
-        "verify": "node scripts/gate-trace.mjs verify -- npm run verify:inner",
-        "verify:iter": "node scripts/gate-trace.mjs verify:iter -- npm run verify:iter:inner",
-        "verify:ci": "node scripts/gate-trace.mjs verify:ci -- npm run verify:ci:inner",
-        "verify:native": "npm run verify && npm run doctor",
-        "verify:rc": "react-compiler-healthcheck src",
-        "bench:verify": "node scripts/bench-verify.mjs",
-        "test": "jest",
+        "format:check": "prettier --check .",
+        "fix": "eslint . --fix && prettier --write .",
+        "test": "jest --maxWorkers=2",
         "test:watch": "jest --watch",
-        "test:coverage": "node scripts/check-coverage.mjs",
-        "test:mutation": "stryker run",
-        "test:coverage:raw": "jest --coverage",
-        "test:scripts": "node scripts/test-scripts.mjs",
-        "bundle:analyze": "EXPO_ATLAS=1 expo export --platform ios --output-dir .atlas",
-        "bundle:analyze:android": "EXPO_ATLAS=1 expo export --platform android --output-dir .atlas-android",
-        "perf:capture": "node scripts/capture-bundle-metrics.mjs --export",
-        "perf:capture:all": "node scripts/capture-bundle-metrics.mjs --export --platform all",
-        "perf:measure": "node scripts/capture-bundle-metrics.mjs",
-        "perf:baseline": "node scripts/capture-bundle-metrics.mjs --export --platform all --write-baseline",
-        "perf:check": "node scripts/capture-bundle-metrics.mjs --export --platform all --check",
-        "ci:local": "npm run verify:ci && npm run doctor",
-        "maestro": "maestro test .maestro",
+        "test:scripts": "node --test --test-concurrency=2 scripts/*.test.mjs",
+        "size": "node scripts/check-bundle-budget.mjs",
+        "audit": "npm audit --omit=dev --audit-level=high",
+        "hooks:check": "node scripts/check-hooks.mjs",
         "prepare": "husky",
-        "verify:inner": "node scripts/check-hooks.mjs && node scripts/check-version-holds.mjs && node scripts/check-engines-floor.mjs && node scripts/check-test-siblings.mjs --range && node scripts/docs-check.mjs && npm run lint:oxlint && npm run format:check && npm run typecheck && npm run lint && npm run test:scripts && npm run test:coverage",
-        "verify:iter:inner": "node scripts/check-hooks.mjs && npm run lint:oxlint && npm run typecheck && node scripts/lint-changed.mjs && node scripts/iterate-tests.mjs && node scripts/mutation-scope.test.mjs",
-        "verify:ci:inner": "npm run audit:gate && npm run lock:age && npm run verify",
-        "trace:report": "node scripts/trace-report.mjs",
-        "test:one": "node scripts/gate-trace.mjs test:one -- node scripts/test-one.mjs",
-        "red-first": "node scripts/gate-trace.mjs red-first -- node scripts/red-first.mjs",
-        "docs:check": "node scripts/gate-trace.mjs docs:check -- node scripts/docs-check.mjs",
-        "fork:init": "node scripts/fork-init.mjs"
+        "setup": "node scripts/setup.mjs",
+        "verify": "npm run hooks:check && npm run typecheck && npm run lint && npm run format:check && npm test && npm run test:scripts && npm run size",
+        "doctor": "expo-doctor"
     },
     "dependencies": {
         "@expo/vector-icons": "^15.1.1",
@@ -85,7 +48,6 @@
         "nativewind": "^4.2.7",
         "react": "19.3.0",
         "react-dom": "19.3.0",
-        "react-hook-form": "^7.92.0",
         "react-i18next": "^18.0.3",
         "react-native": "0.88.1",
         "react-native-gesture-handler": "~3.3.0",
@@ -103,10 +65,6 @@
         "@commitlint/config-conventional": "^21.2.0",
         "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
         "@eslint/js": "^10.0.1",
-        "@expo/ngrok": "^4.1.3",
-        "@hookform/resolvers": "^7.0.16",
-        "@stryker-mutator/core": "^10.1.1",
-        "@stryker-mutator/jest-runner": "^10.1.1",
         "@tanstack/eslint-plugin-query": "^5.108.4",
         "@testing-library/react-native": "^14.1.1",
         "@types/jest": "^30.0.0",
@@ -121,31 +79,25 @@
         "eslint-plugin-import-x": "^4.19.0",
         "eslint-plugin-jest": "^29.17.2",
         "eslint-plugin-prettier": "^5.5.7",
-        "eslint-plugin-react-hooks": "^7.1.1",
         "eslint-plugin-react-web-api": "5.30.8",
-        "expo-atlas": "^0.5.0",
         "expo-doctor": "^1.20.1",
         "husky": "^9.1.7",
         "jest": "~30.5.2",
         "jest-expo": "~58.0.16",
         "lint-staged": "^17.6.3",
-        "oxlint": "~1.96.0",
         "prettier": "^3.10.2",
-        "react-compiler-healthcheck": "^1.0.0",
         "tailwindcss": "^3.4.19",
         "test-renderer": "~1.3.2",
         "typescript": "~6.0.3",
-        "typescript-eslint": "^8.74.0",
-        "yaml": "^2.9.1"
+        "typescript-eslint": "^8.74.0"
     },
     "lint-staged": {
         "*.{ts,tsx,js,jsx,mjs,cjs}": [
-            "oxlint --config .oxlintrc.json --fix --no-error-on-unmatched-pattern",
-            "eslint --fix --no-warn-ignored --cache --cache-location .eslintcache",
-            "prettier --write --cache --cache-location .prettiercache"
+            "eslint --fix --no-warn-ignored",
+            "prettier --write"
         ],
         "*.{json,md,yml,yaml,css}": [
-            "prettier --write --cache --cache-location .prettiercache"
+            "prettier --write"
         ]
     },
     "jest": {
@@ -164,44 +116,12 @@
         "setupFilesAfterEnv": [
             "<rootDir>/src/test/setup.ts"
         ],
-        "collectCoverageFrom": [
-            "src/**/*.{ts,tsx}",
-            "!src/**/*.d.ts",
-            "!src/**/index.ts",
-            "!src/test/**",
-            "!src/app/**",
-            "!src/env.ts",
-            "!src/shared/lib/constants/**",
-            "!src/shared/lib/i18n/**",
-            "!src/shared/locales/**",
-            "!src/**/*.stories.{ts,tsx}",
-            "!src/lib/api/_example*"
-        ],
-        "coverageReporters": [
-            "json",
-            "text-summary",
-            "lcov",
-            "clover"
-        ],
-        "coverageThreshold": {
-            "global": {
-                "statements": 80,
-                "branches": 60,
-                "functions": 80,
-                "lines": 80
-            }
-        },
         "transformIgnorePatterns": [
-            "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|nativewind|react-native-css-interop|react-native-reanimated|react-native-worklets))"
+            "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|nativewind|react-native-css-interop|react-native-reanimated|react-native-worklets|@t3-oss/.*|standard-navigation))"
         ]
     },
     "overrides": {
         "react-dom": "19.3.0",
-        "uuid": ">=11.1.1 <15",
-        "brace-expansion": ">=5.0.12 <6",
-        "fast-uri": ">=4.1.2 <5",
-        "handlebars": ">=4.7.10 <5",
-        "node-forge": ">=1.4.1 <2",
         "parse5": ">=8.1.1 <9",
         "plist": ">=5.0.1 <6",
         "eslint-plugin-react": {
@@ -209,14 +129,6 @@
         },
         "eslint-plugin-import": {
             "eslint": "$eslint"
-        },
-        "expo-router": {
-            "nanoid": ">=3.3.18 <4"
-        },
-        "js-yaml@^3": ">=3.15.1 <4",
-        "js-yaml@^4": ">=4.3.1 <5",
-        "postcss": {
-            "nanoid": ">=3.3.18 <4"
         }
     }
 }

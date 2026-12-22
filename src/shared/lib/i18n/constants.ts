@@ -15,10 +15,4 @@ export const DEFAULT_NAMESPACES = [
     'todo'
 ] as const;
 
-export const LAZY_NAMESPACES = [] as const;
-
-export const ALL_NAMESPACES = [...DEFAULT_NAMESPACES, ...LAZY_NAMESPACES] as const;
-
 export const DEFAULT_NAMESPACE = DEFAULT_NAMESPACES[0];
-
-export type Namespace = (typeof ALL_NAMESPACES)[number];

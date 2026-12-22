@@ -18,8 +18,8 @@ updates:
       groups:
           minor-and-patch:
               update-types: ['minor', 'patch']
-      # Every ignore below is a version hold: the reason, the lift condition and the evidence live in
-      # scripts/version-holds.json, which `verify` checks against this file. Edit them together.
+      # Every ignore is a version hold: lift it when its reason is gone, or it withholds security patches.
+      # The reasons are in AGENTS.md (Held packages).
       ignore:
           # The Expo SDK owns the native stack: `npx expo install --fix` is the only valid updater.
           - dependency-name: 'expo'

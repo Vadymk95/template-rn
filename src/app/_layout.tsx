@@ -1,21 +1,20 @@
 import '../../global.css';
 
 import { QueryClientProvider } from '@tanstack/react-query';
+import { DarkTheme, DefaultTheme, Stack, type Theme, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useColorScheme } from 'nativewind';
 import { type ReactElement, useEffect, useState } from 'react';
 import { I18nextProvider } from 'react-i18next';
-import { ActivityIndicator, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useStoreReady } from '@/hooks/useStoreReady';
 import { logger } from '@/lib/logger';
 import { queryClient, QueryClientAppStateBridge } from '@/lib/queryClient';
-import { EXPO_ROUTER } from '@/shared/lib/constants/expoRouter';
 import i18n, { i18nInitPromise } from '@/shared/lib/i18n';
 import { I18nInitErrorFallback } from '@/shared/lib/i18n/I18nInitErrorFallback';
-import { RootStack } from '@/widgets/root-stack/RootStack';
+import { COLOR_VALUES } from '@/shared/lib/theme/colors';
 
 export { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary';
 
@@ -27,14 +26,40 @@ SplashScreen.preventAutoHideAsync().catch((reason: unknown) => {
     });
 });
 
+// Must match the folder name under `src/app/`.
+const TABS_GROUP = '(tabs)';
+
 export const unstable_settings = {
-    anchor: EXPO_ROUTER.rootStackAnchor
+    anchor: TABS_GROUP
 };
 
-const RootLayout = (): ReactElement => {
+// The navigator paints its own background, header and tab bar from this theme, so it must carry
+// our tokens in both schemes or a dark screen flashes white between routes.
+const toNavigationTheme = (base: Theme, scheme: keyof typeof COLOR_VALUES): Theme => {
+    const c = COLOR_VALUES[scheme];
+    return {
+        ...base,
+        colors: {
+            ...base.colors,
+            background: c.background,
+            card: c.surface,
+            text: c.textPrimary,
+            border: c.border,
+            primary: c.accent
+        }
+    };
+};
+
+const NAVIGATION_THEMES = {
+    light: toNavigationTheme(DefaultTheme, 'light'),
+    dark: toNavigationTheme(DarkTheme, 'dark')
+};
+
+const RootLayout = (): ReactElement | null => {
     const [isI18nReady, setIsI18nReady] = useState(i18n.isInitialized);
     const [i18nInitError, setI18nInitError] = useState<Error | null>(null);
     const isStoreHydrated = useStoreReady();
+    const { colorScheme } = useColorScheme();
 
     useEffect(() => {
         let cancelled = false;
@@ -75,25 +100,29 @@ const RootLayout = (): ReactElement => {
         }
     }, [isI18nReady, isStoreHydrated, i18nInitError]);
 
+    if (!i18nInitError && !(isI18nReady && isStoreHydrated)) {
+        return null;
+    }
+
     return (
         <GestureHandlerRootView style={{ flex: 1 }}>
-            <SafeAreaProvider>
-                {i18nInitError ? (
-                    <I18nInitErrorFallback />
-                ) : !isI18nReady || !isStoreHydrated ? (
-                    <View className="flex-1 items-center justify-center bg-background">
-                        <ActivityIndicator />
-                    </View>
-                ) : (
-                    <I18nextProvider i18n={i18n}>
-                        <QueryClientProvider client={queryClient}>
-                            <StatusBar style="auto" />
-                            <QueryClientAppStateBridge />
-                            <RootStack />
-                        </QueryClientProvider>
-                    </I18nextProvider>
-                )}
-            </SafeAreaProvider>
+            {i18nInitError ? (
+                <I18nInitErrorFallback />
+            ) : (
+                <I18nextProvider i18n={i18n}>
+                    <QueryClientProvider client={queryClient}>
+                        <StatusBar style="auto" />
+                        <QueryClientAppStateBridge />
+                        <ThemeProvider
+                            value={NAVIGATION_THEMES[colorScheme === 'dark' ? 'dark' : 'light']}
+                        >
+                            <Stack>
+                                <Stack.Screen name={TABS_GROUP} options={{ headerShown: false }} />
+                            </Stack>
+                        </ThemeProvider>
+                    </QueryClientProvider>
+                </I18nextProvider>
+            )}
         </GestureHandlerRootView>
     );
 };

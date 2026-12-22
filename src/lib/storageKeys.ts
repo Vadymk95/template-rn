@@ -10,8 +10,6 @@
  *   - `STORAGE_KEYS`        — plaintext on disk; cache / preferences / non-secrets
  *   - `SECURE_STORAGE_KEYS` — Keychain (iOS) / EncryptedSharedPreferences (Android);
  *                             credentials, tokens, anything that grants API access
- *
- * See `.cursor/brain/SKELETONS.md` § `src/lib/secureToken.ts` + § persist-ed stores.
  */
 
 /** Keys written to AsyncStorage (plaintext). Stable across releases. */
@@ -20,12 +18,8 @@ export const STORAGE_KEYS = {
     userPersist: 'user'
 } as const;
 
-export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
-
 /** Keys written to `expo-secure-store` (Keychain / EncryptedSharedPreferences). Stable across releases. */
 export const SECURE_STORAGE_KEYS = {
     /** Auth token used by `setAuthToken` / `getAuthToken` / `clearAuthToken`. */
     authToken: 'auth_token'
 } as const;
-
-export type SecureStorageKey = (typeof SECURE_STORAGE_KEYS)[keyof typeof SECURE_STORAGE_KEYS];
