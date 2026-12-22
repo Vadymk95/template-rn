@@ -8,20 +8,12 @@
 
 ## How it was verified
 
-<!-- Not "the gate is green" — what did you actually run and observe?
+<!-- Not "the gate is green" - what did you actually run and observe?
      Include the failure you reproduced first, if this is a fix. -->
 
-- [ ] The push gate ran and printed its stages (`verify:ci`; silence is a failure) — exit code read without a pipe
-- [ ] New behaviour is covered by a test that FAILS when the change is reverted
-- [ ] Checked on a simulator or device, in both colour schemes, if any UI changed
-
-## Ships over the air, or needs a native rebuild?
-
-<!-- OTA-safe: JS logic, i18n strings, NativeWind classes, feature flags.
-     Native rebuild + `version` bump: any `expo-*` dependency change, any
-     `app.config.ts` native field (permissions, plugins, scheme), anything that
-     changes `expo prebuild` output. Shipping a native change over the air is a
-     silent no-op. -->
+- [ ] `npm run verify` ran (the pre-push hook runs it) - exit code read without a pipe
+- [ ] Rule or path: which test. New script or check: which two failures.
+- [ ] Checked on a simulator or device in both colour schemes, if any UI changed
 
 ## Deliberately not touched
 

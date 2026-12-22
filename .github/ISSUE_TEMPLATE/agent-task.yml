@@ -6,9 +6,9 @@ body:
     - type: markdown
       attributes:
           value: |
-              Fill every field, then assign the issue to **Copilot**. The agent reads `AGENTS.md` and `.github/copilot-instructions.md`, works on its own branch and opens a draft pull request; CI runs one clean build with the bundle budget and a secret scan on that pull request once a human approves the workflow run; the full gate runs on the push of the human who takes the branch over. It cannot merge.
+              Fill every field, then assign the issue to **Copilot**. The agent reads `AGENTS.md`, works on its own branch and opens a draft pull request; CI runs `verify` on that pull request once a human approves the workflow run. It cannot merge.
 
-              The brief decides the outcome: an underspecified issue produces a plausible wrong diff. The lane's contract (task class, what the agent may run) is `AGENTS.md` › Lanes.
+              The brief decides the outcome: an underspecified issue produces a plausible wrong diff.
     - type: input
       id: ticket
       attributes:
@@ -37,8 +37,7 @@ body:
           label: Must not touch
           description: Anything the diff must leave alone. The pre-filled list is this repository's mandatory-human-review set; keep it and add yours.
           value: |
-              - Native folders `ios/` and `android/` (Continuous Native Generation owns them) and every SDK-pinned native or Expo package version - those come from `npx expo install --fix`, never from an edit.
-              - The gate and its numbers: `scripts/gate-tiers.json`, coverage thresholds in `package.json` `jest`, `stryker.config.json` thresholds, `scripts/audit-allowlist.json`.
+              - The gate and its numbers: the lint severities, `scripts/perf-baseline.json` - a green that comes from moving a number is not green.
               - `engines.node`, `.npmrc` hardening flags, `.husky/`.
               - `package.json` dependencies: new packages need approval first.
       validations:
@@ -47,14 +46,14 @@ body:
       id: acceptance
       attributes:
           label: Acceptance criteria
-          description: Observable checks a reviewer can run - which route or screen, which state, what is seen.
+          description: Observable checks a reviewer can run - which screen, which state, what is seen.
       validations:
           required: true
     - type: textarea
       id: tests
       attributes:
           label: Tests required
-          description: 'A regression test must fail without the change; the pre-commit TDD sibling gate requires a `*.test.*` next to every new `src` logic file. RNTL cannot measure layout - assert the props that bound it, pixels go to `.maestro/`.'
+          description: A regression test must fail without the change. A happy-path snapshot does not count.
       validations:
           required: true
     - type: dropdown
@@ -71,7 +70,7 @@ body:
       attributes:
           label: Fit for the agent
           options:
-              - label: The result is verifiable by the gate (`verify:iter` while iterating; the push runs the chain) plus the tests named above.
+              - label: The result is verifiable by the gate (`npm run verify`; the push and CI run it) plus the tests named above.
                 required: true
               - label: Nothing in scope is on the must-not-touch list.
                 required: true
