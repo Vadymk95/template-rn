@@ -5,7 +5,6 @@ import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ColorValue } from 'react-native';
 
-import { TAB_SCREEN_IONICONS } from '@/shared/lib/constants/tabBarIcons';
 import { getThemeColorValue } from '@/shared/lib/theme/colors';
 
 interface TabIconProps {
@@ -19,15 +18,15 @@ const toIconColor = (color: ColorValue): string | undefined =>
     typeof color === 'string' ? color : undefined;
 
 const StartTabIcon = ({ color, size }: TabIconProps): ReactElement => (
-    <Ionicons name={TAB_SCREEN_IONICONS.index} color={toIconColor(color)} size={size} />
+    <Ionicons name="home-outline" color={toIconColor(color)} size={size} />
 );
 
 const TasksTabIcon = ({ color, size }: TabIconProps): ReactElement => (
-    <Ionicons name={TAB_SCREEN_IONICONS.tasks} color={toIconColor(color)} size={size} />
+    <Ionicons name="checkbox-outline" color={toIconColor(color)} size={size} />
 );
 
 const SettingsTabIcon = ({ color, size }: TabIconProps): ReactElement => (
-    <Ionicons name={TAB_SCREEN_IONICONS.settings} color={toIconColor(color)} size={size} />
+    <Ionicons name="settings-outline" color={toIconColor(color)} size={size} />
 );
 
 const TabsLayout = (): ReactElement => {

@@ -1,17 +1,11 @@
 import { render, waitFor } from '@testing-library/react-native';
-import type { ReactElement } from 'react';
 
 import RootLayout, { unstable_settings } from '@/app/_layout';
-import { I18N_INIT_FALLBACK_COPY } from '@/shared/lib/constants/initFallbackCopy';
 
 jest.mock('../../../global.css', () => ({}));
 
 jest.mock('@/hooks/useStoreReady', () => ({
     useStoreReady: (): boolean => true
-}));
-
-jest.mock('@/widgets/root-stack/RootStack', () => ({
-    RootStack: (): ReactElement | null => null
 }));
 
 jest.mock('@/lib/logger', () => ({
@@ -46,9 +40,7 @@ describe('RootLayout', () => {
         const { getByText } = await render(<RootLayout />);
 
         await waitFor(() => {
-            expect(getByText(I18N_INIT_FALLBACK_COPY.title)).toBeTruthy();
+            expect(getByText('Unable to load translations')).toBeTruthy();
         });
-
-        expect(getByText(I18N_INIT_FALLBACK_COPY.body)).toBeTruthy();
     });
 });

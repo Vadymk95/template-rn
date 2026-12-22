@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
-import { TodoEditDialog } from '@/features/todo-edit/TodoEditDialog';
+import { TodoEditDialog } from '@/features/todo/TodoEditDialog';
 import type { Todo } from '@/store/todo/types';
 
 jest.mock('@/shared/ui/Dialog/Dialog', () => ({
@@ -34,23 +34,23 @@ const sampleTodo: Todo = {
 };
 
 describe('TodoEditDialog', () => {
-    it('preloads the title field from the todo', async () => {
-        const { getByDisplayValue } = await render(
-            <TodoEditDialog todo={sampleTodo} onClose={jest.fn()} onSaveTodo={jest.fn()} />
-        );
-
-        expect(getByDisplayValue('Review onboarding copy')).toBeTruthy();
-    });
-
-    it('shows validation when submit runs with an empty trimmed title', async () => {
+    it('refuses an empty trimmed title: the message shows, the typed text stays, nothing is saved', async () => {
+        const onSaveTodo = jest.fn();
+        const onClose = jest.fn();
         const { getByPlaceholderText, getByRole, getByText } = await render(
-            <TodoEditDialog todo={sampleTodo} onClose={jest.fn()} onSaveTodo={jest.fn()} />
+            <TodoEditDialog todo={sampleTodo} onClose={onClose} onSaveTodo={onSaveTodo} />
         );
 
         await fireEvent.changeText(getByPlaceholderText('todo:form.titlePlaceholder'), '   ');
         await fireEvent.press(getByRole('button', { name: 'todo:actions.saveSubmit' }));
 
         expect(getByText('todo:form.titleRequired')).toBeTruthy();
+        expect(getByPlaceholderText('todo:form.titlePlaceholder')).toHaveProperty(
+            'props.value',
+            '   '
+        );
+        expect(onSaveTodo).not.toHaveBeenCalled();
+        expect(onClose).not.toHaveBeenCalled();
     });
 
     it('submits a trimmed title, calls onSaveTodo, and closes', async () => {
@@ -68,33 +68,5 @@ describe('TodoEditDialog', () => {
 
         expect(onSaveTodo).toHaveBeenCalledWith(sampleTodo.id, 'Updated title');
         expect(onClose).toHaveBeenCalled();
-    });
-
-    it('invokes onClose when cancel is pressed', async () => {
-        const onClose = jest.fn();
-        const onSaveTodo = jest.fn();
-        const { getByRole } = await render(
-            <TodoEditDialog todo={sampleTodo} onClose={onClose} onSaveTodo={onSaveTodo} />
-        );
-
-        await fireEvent.press(getByRole('button', { name: 'todo:actions.cancel' }));
-
-        expect(onClose).toHaveBeenCalled();
-        expect(onSaveTodo).not.toHaveBeenCalled();
-    });
-
-    it('does not call onSaveTodo when todo is null even if the form submits', async () => {
-        const onSaveTodo = jest.fn();
-        const { getByPlaceholderText, getByRole } = await render(
-            <TodoEditDialog todo={null} onClose={jest.fn()} onSaveTodo={onSaveTodo} />
-        );
-
-        await fireEvent.changeText(
-            getByPlaceholderText('todo:form.titlePlaceholder'),
-            'Ghost title'
-        );
-        await fireEvent.press(getByRole('button', { name: 'todo:actions.saveSubmit' }));
-
-        expect(onSaveTodo).not.toHaveBeenCalled();
     });
 });

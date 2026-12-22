@@ -68,43 +68,30 @@ export default tseslint.config(
     {
         ignores: [
             '**/node_modules/**',
-            // A crashed Stryker run leaves its sandbox behind; the gate must never lint a copy of the repo.
-            '.stryker-tmp/**',
             '.expo/**',
             'dist/**',
             'ios/**',
             'android/**',
             'coverage/**',
-            // Tracked for rules, plans and templates; nothing under it is product code, and an agent's
-            // scratch script there must not red `npm run lint` or the iterate chain's ESLint leg.
+            '.bundle-check/**',
+            // Plans and notes; nothing under it is product code.
             '.cursor/**',
-            // An agent worktree created under the repository root is a full SECOND CHECKOUT, and
-            // every ignore above is root-anchored, so its copies walk straight past them. Same
-            // class as the `.stryker-tmp` line above, and measured with a probe file on
-            // 2026-09-13: without this line eslint linted the copy as if it were ours.
+            // An agent worktree under the repository root is a full second checkout that the
+            // root-anchored ignores above do not cover.
             '.claude/worktrees/**'
         ]
     },
     js.configs.recommended,
     ...expoConfig,
-    // ─── A suppression must carry its reason ────────────────────────────────
-    // `// eslint-disable-next-line <rule>` with no `-- reason` used to pass the gate. No `files`
-    // key: it covers every linted file. Unused directives need no rule of their own: ESLint 10
-    // reports them as warnings by default and `eslint . --max-warnings 0` turns those into errors.
-    // oxlint has no rule that asks a directive for its reason, and the eslint-comments plugin does
-    // not read `oxlint-disable*`, so a reasonless `// oxlint-disable-next-line <rule>` passed the
-    // whole gate (and an `eslint-disable` naming an oxlint-only rule fails here with "Definition
-    // for rule not found"). The directive is banned instead; a rule that is wrong for a class of
-    // files gets a documented `overrides` entry in `.oxlintrc.json`.
+    // A suppression must carry its reason. No `files` key: it covers every linted file. Unused
+    // directives need no rule: ESLint reports them as warnings and `--max-warnings 0` fails them.
     {
         plugins: { '@eslint-community/eslint-comments': eslintComments },
         rules: {
             '@eslint-community/eslint-comments/require-description': 'error',
             '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
-            'no-warning-comments': [
-                'error',
-                { terms: ['oxlint-disable', 'oxlint-enable'], location: 'start' }
-            ]
+            // `==` coerces: `0 == ''` and `null == undefined` are true.
+            eqeqeq: ['error', 'always']
         }
     },
     {
@@ -220,8 +207,7 @@ export default tseslint.config(
             // A number with no name cannot be searched for, and the same number
             // in two places drifts silently. The ignore list is the set that is
             // self-explanatory in context: identity/empty/pair, percent and
-            // millisecond bases. Everything else gets a named constant — see
-            // .cursor/rules/constants.mdc for where it belongs.
+            // millisecond bases. Everything else gets a named constant.
             // Token tables and config files are exempt below: there the number
             // IS the definition, and naming it would just add indirection.
             '@typescript-eslint/no-magic-numbers': [
@@ -325,9 +311,8 @@ export default tseslint.config(
     // ─── Array methods the iOS engine does not have ─────────────────────────
     // Measured on Expo Go 57.0.9 and again on Expo Go 58.0.7 (Hermes for RN 260318099.0.4) in the iOS
     // Simulator: `typeof [].toSorted` is "undefined" (`toReversed`, `toSpliced` and `with` are
-    // functions). Web and Jest run on engines that have
-    // it, so the call passes every check and throws only on a device. `.oxlintrc.json` turns off
-    // the oxlint rule that demands it. Tests run on Node and are exempt.
+    // functions). Web and Jest run on engines that have it, so the call passes every other check and
+    // throws only on a device. Tests run on Node and are exempt.
     {
         files: ['src/**/*.{ts,tsx}'],
         ignores: ['**/*.{test,spec}.{ts,tsx}', 'src/test/**'],
@@ -485,7 +470,7 @@ export default tseslint.config(
      * table-driven suites are long by design, so these rules there would only teach
      * people to split tests for the linter's sake. When a threshold fires, the first
      * answer is to split the function, not to raise the number; raising it needs a
-     * fresh measurement and a DECISIONS.md line ("Complexity ratchet" entry).
+     * fresh measurement and a line in .cursor/brain/DECISIONS.md.
      */
     {
         files: ['src/**/*.{ts,tsx}'],

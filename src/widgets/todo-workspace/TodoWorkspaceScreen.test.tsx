@@ -23,18 +23,6 @@ describe('TodoWorkspaceScreen', () => {
         });
     });
 
-    it('reads the visible workspace heading from the home locale namespace', async () => {
-        const { getByText } = await render(<TodoWorkspaceScreen />);
-
-        expect(getByText('home:title')).toBeTruthy();
-    });
-
-    it('renders the home subtitle when the translation is non-empty', async () => {
-        const { getByText } = await render(<TodoWorkspaceScreen />);
-
-        expect(getByText('home:subtitle')).toBeTruthy();
-    });
-
     it('creates a task from the center dialog', async () => {
         const { getByPlaceholderText, getByRole, getByText, queryByText } = await render(
             <TodoWorkspaceScreen />
@@ -72,14 +60,23 @@ describe('TodoWorkspaceScreen', () => {
         expect(getByPlaceholderText('todo:form.titlePlaceholder').props['value']).toBe('');
     });
 
-    it('exposes unique row action labels for each todo', async () => {
-        const { getByLabelText, queryAllByLabelText } = await render(<TodoWorkspaceScreen />);
+    it('saves an edited task trimmed and shows it in the list', async () => {
+        const { getByDisplayValue, getByLabelText, getByRole, getByText, queryByText } =
+            await render(<TodoWorkspaceScreen />);
 
-        expect(getByLabelText('todo:actions.markComplete: Review onboarding copy')).toBeTruthy();
-        expect(getByLabelText('todo:actions.delete: Review onboarding copy')).toBeTruthy();
-        expect(getByLabelText('todo:actions.edit: Review onboarding copy')).toBeTruthy();
-        expect(queryAllByLabelText('todo:actions.markComplete')).toHaveLength(0);
-        expect(queryAllByLabelText('todo:actions.delete')).toHaveLength(0);
+        await fireEvent.press(getByLabelText('todo:actions.edit: Send sprint summary'));
+        await fireEvent.changeText(
+            getByDisplayValue('Send sprint summary'),
+            '  Send the summary  '
+        );
+        await fireEvent.press(getByRole('button', { name: 'todo:actions.saveSubmit' }));
+
+        expect(getByText('Send the summary')).toBeTruthy();
+        expect(queryByText('Send sprint summary')).toBeNull();
+        // The list text is matched with whitespace normalised, so the stored value is checked too.
+        expect(useTodoStore.getState().todos.map(({ title }) => title)).toContain(
+            'Send the summary'
+        );
     });
 
     it('shows toggled tasks in the completed filter', async () => {

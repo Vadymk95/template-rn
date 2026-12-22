@@ -2,12 +2,11 @@ import { useState, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { TODO_ALL_FILTER_ID, TODO_COPY_KEYS, TODO_NAMESPACE } from '@/features/todo/constants';
-import type { TodoItemModel } from '@/features/todo/types';
-import { useTodoWorkspace } from '@/features/todo/useTodoWorkspace';
-import { TodoCreateDialog } from '@/features/todo-create/TodoCreateDialog';
-import { TodoEditDialog } from '@/features/todo-edit/TodoEditDialog';
-import { TodoFilterBar } from '@/features/todo-filter/TodoFilterBar';
+import { TODO_ALL_FILTER_ID } from '@/features/todo/constants';
+import { TodoCreateDialog } from '@/features/todo/TodoCreateDialog';
+import { TodoEditDialog } from '@/features/todo/TodoEditDialog';
+import { TodoFilterBar } from '@/features/todo/TodoFilterBar';
+import { type TodoItemModel, useTodoWorkspace } from '@/features/todo/useTodoWorkspace';
 import { SPACING_TOKENS } from '@/shared/lib/theme/tokens';
 import { Screen } from '@/shared/ui/Screen/Screen';
 import { ScreenHeader } from '@/shared/ui/ScreenHeader/ScreenHeader';
@@ -18,7 +17,7 @@ export const TodoWorkspaceScreen = (): ReactElement => {
     const [isCreateDialogVisible, setIsCreateDialogVisible] = useState(false);
     const [editingTodo, setEditingTodo] = useState<TodoItemModel | null>(null);
     const { t: tHome } = useTranslation('home');
-    const { t } = useTranslation(TODO_NAMESPACE);
+    const { t } = useTranslation('todo');
     const {
         visibleTodos,
         filter,
@@ -39,7 +38,7 @@ export const TodoWorkspaceScreen = (): ReactElement => {
                     <ScreenHeader
                         title={tHome('title')}
                         {...(homeSubtitle.length > 0 ? { subtitle: homeSubtitle } : {})}
-                        actionLabel={t(TODO_COPY_KEYS.actions.create)}
+                        actionLabel={t('actions.create')}
                         onActionPress={() => {
                             setIsCreateDialogVisible(true);
                         }}

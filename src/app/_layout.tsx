@@ -1,6 +1,7 @@
 import '../../global.css';
 
 import { QueryClientProvider } from '@tanstack/react-query';
+import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { type ReactElement, useEffect, useState } from 'react';
@@ -12,10 +13,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useStoreReady } from '@/hooks/useStoreReady';
 import { logger } from '@/lib/logger';
 import { queryClient, QueryClientAppStateBridge } from '@/lib/queryClient';
-import { EXPO_ROUTER } from '@/shared/lib/constants/expoRouter';
 import i18n, { i18nInitPromise } from '@/shared/lib/i18n';
 import { I18nInitErrorFallback } from '@/shared/lib/i18n/I18nInitErrorFallback';
-import { RootStack } from '@/widgets/root-stack/RootStack';
 
 export { ErrorBoundary } from '@/shared/ui/ErrorBoundary/ErrorBoundary';
 
@@ -27,8 +26,11 @@ SplashScreen.preventAutoHideAsync().catch((reason: unknown) => {
     });
 });
 
+// Must match the folder name under `src/app/`.
+const TABS_GROUP = '(tabs)';
+
 export const unstable_settings = {
-    anchor: EXPO_ROUTER.rootStackAnchor
+    anchor: TABS_GROUP
 };
 
 const RootLayout = (): ReactElement => {
@@ -89,7 +91,9 @@ const RootLayout = (): ReactElement => {
                         <QueryClientProvider client={queryClient}>
                             <StatusBar style="auto" />
                             <QueryClientAppStateBridge />
-                            <RootStack />
+                            <Stack>
+                                <Stack.Screen name={TABS_GROUP} options={{ headerShown: false }} />
+                            </Stack>
                         </QueryClientProvider>
                     </I18nextProvider>
                 )}

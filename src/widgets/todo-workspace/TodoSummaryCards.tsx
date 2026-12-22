@@ -2,7 +2,6 @@ import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { TODO_COPY_KEYS, TODO_NAMESPACE } from '@/features/todo/constants';
 import { SPACING_TOKENS, TYPOGRAPHY_TOKENS } from '@/shared/lib/theme/tokens';
 import { Card } from '@/shared/ui/Card/Card';
 
@@ -17,18 +16,18 @@ export const TodoSummaryCards = ({
     active,
     completed
 }: TodoSummaryCardsProps): ReactElement => {
-    const { t } = useTranslation(TODO_NAMESPACE);
+    const { t } = useTranslation('todo');
     const items = [
         {
-            label: t(TODO_COPY_KEYS.summary.total),
+            label: t('summary.total'),
             value: total
         },
         {
-            label: t(TODO_COPY_KEYS.summary.active),
+            label: t('summary.active'),
             value: active
         },
         {
-            label: t(TODO_COPY_KEYS.summary.completed),
+            label: t('summary.completed'),
             value: completed
         }
     ] as const;

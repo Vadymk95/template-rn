@@ -2,8 +2,7 @@ import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { TODO_COPY_KEYS, TODO_NAMESPACE } from '@/features/todo/constants';
-import type { TodoItemModel } from '@/features/todo/types';
+import type { TodoItemModel } from '@/features/todo/useTodoWorkspace';
 import { SPACING_TOKENS } from '@/shared/lib/theme/tokens';
 import { SectionHeader } from '@/shared/ui/SectionHeader/SectionHeader';
 import { TodoEmptyState } from '@/widgets/todo-workspace/TodoEmptyState';
@@ -26,11 +25,11 @@ export const TodoList = ({
     onToggleTodo,
     onDeleteTodo
 }: TodoListProps): ReactElement => {
-    const { t } = useTranslation(TODO_NAMESPACE);
+    const { t } = useTranslation('todo');
 
     return (
         <View style={{ gap: SPACING_TOKENS.md }}>
-            <SectionHeader title={t(TODO_COPY_KEYS.list.sectionTitle)} />
+            <SectionHeader title={t('list.sectionTitle')} />
             {todos.length === 0 ? (
                 <TodoEmptyState isFiltered={isFiltered} onCreateTodo={onCreateTodo} />
             ) : (

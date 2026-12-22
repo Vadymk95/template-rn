@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { TODO_COPY_KEYS, TODO_NAMESPACE, getTodoActionLabel } from '@/features/todo/constants';
+import { getTodoActionLabel } from '@/features/todo/constants';
 import { IconButton } from '@/shared/ui/IconButton/IconButton';
 
 interface TodoToggleButtonProps {
@@ -17,18 +17,14 @@ export const TodoToggleButton = ({
     onPress,
     testID
 }: TodoToggleButtonProps): ReactElement => {
-    const { t } = useTranslation(TODO_NAMESPACE);
+    const { t } = useTranslation('todo');
 
     return (
         <IconButton
             icon={completed ? 'checkmark-circle' : 'ellipse-outline'}
             accessibilityLabel={getTodoActionLabel(
                 todoTitle,
-                t(
-                    completed
-                        ? TODO_COPY_KEYS.actions.markActive
-                        : TODO_COPY_KEYS.actions.markComplete
-                )
+                t(completed ? 'actions.markActive' : 'actions.markComplete')
             )}
             aria-selected={completed}
             testID={testID}

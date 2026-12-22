@@ -1,10 +1,28 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 
-import { DEFAULT_TODO_FILTER } from '@/store/todo/constants';
-import { createTodoId } from '@/store/todo/createTodoId';
+import { DEFAULT_TODO_FILTER, TODO_FILTERS } from '@/store/todo/constants';
 import { mockTodos } from '@/store/todo/mockTodos';
-import type { Todo, TodoState } from '@/store/todo/types';
+import type { Todo, TodoFilter, TodoState } from '@/store/todo/types';
+
+export const filterTodos = (todos: Todo[], filter: TodoFilter): Todo[] => {
+    switch (filter) {
+        case TODO_FILTERS.active:
+            return todos.filter((todo) => !todo.completed);
+        case TODO_FILTERS.completed:
+            return todos.filter((todo) => todo.completed);
+        case TODO_FILTERS.all:
+        default:
+            return todos;
+    }
+};
+
+// Two todos created in the same millisecond get a numeric suffix, so ids never collide.
+const createTodoId = (timestamp: number, collisionIndex = 0): string => {
+    const baseId = `todo-${String(timestamp)}`;
+
+    return collisionIndex === 0 ? baseId : `${baseId}-${String(collisionIndex)}`;
+};
 
 const cloneTodo = (todo: Todo): Todo => ({
     ...todo

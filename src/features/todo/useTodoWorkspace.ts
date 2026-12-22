@@ -1,8 +1,10 @@
 import { useShallow } from 'zustand/react/shallow';
 
-import { filterTodos } from '@/store/todo/filterTodos';
-import { useTodoStore } from '@/store/todo/todoStore';
+import { filterTodos, useTodoStore } from '@/store/todo/todoStore';
 import type { Todo, TodoFilter, TodoState } from '@/store/todo/types';
+
+/** The shape widgets read: they may not import the store layer, so the type comes through here. */
+export type TodoItemModel = Todo;
 
 interface TodoSummary {
     total: number;
@@ -22,14 +24,8 @@ interface TodoWorkspaceState {
     setFilter: TodoState['setFilter'];
 }
 
-// React Compiler 1.0 (enabled via `experiments.reactCompiler: true` in
-// `app.config.ts`) auto-memoises pure derivations on each render, so the
-// previous manual `useMemo` wrappers around `filterTodos(todos, filter)` and
-// the summary object were redundant. Per CLAUDE.md: "Skip manual useMemo /
-// useCallback / React.memo unless you hit a specific regression. Opt a file
-// out with `'use no memo'` at the top." No regression observed; manual
-// memoisation removed. `useShallow` from zustand still drives store-level
-// reference stability for the destructured slice.
+// The React Compiler memoises the derivations below, so there is no manual `useMemo`; `useShallow`
+// keeps the destructured store slice referentially stable.
 export const useTodoWorkspace = (): TodoWorkspaceState => {
     const { todos, filter, createTodo, updateTodo, toggleTodo, deleteTodo, setFilter } =
         useTodoStore(

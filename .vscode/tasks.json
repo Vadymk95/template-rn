@@ -2,7 +2,7 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "Verify (every offline gate)",
+            "label": "Verify (every check)",
             "type": "shell",
             "command": "npm run verify",
             "options": {
@@ -30,20 +30,12 @@
             "problemMatcher": []
         },
         {
-            "label": "Verify CI contract (adds the network-bound checks)",
+            "label": "Expo doctor (SDK health, not in verify)",
             "type": "shell",
-            "command": "npm run verify:ci",
+            "command": "npm run doctor",
             "options": { "cwd": "${workspaceFolder}" },
             "presentation": { "reveal": "always", "panel": "shared", "clear": true },
-            "problemMatcher": ["$tsc"]
-        },
-        {
-            "label": "Full local CI (includes expo-doctor)",
-            "type": "shell",
-            "command": "npm run ci:local",
-            "options": { "cwd": "${workspaceFolder}" },
-            "presentation": { "reveal": "always", "panel": "shared", "clear": true },
-            "problemMatcher": ["$tsc"]
+            "problemMatcher": []
         }
     ]
 }

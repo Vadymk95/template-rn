@@ -2,7 +2,6 @@ import { useState, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, View } from 'react-native';
 
-import { TODO_COPY_KEYS, TODO_NAMESPACE } from '@/features/todo/constants';
 import { SPACING_TOKENS } from '@/shared/lib/theme/tokens';
 import { Button } from '@/shared/ui/Button/Button';
 import { Input } from '@/shared/ui/Input/Input';
@@ -25,7 +24,7 @@ export const TodoForm = ({
     titleInputTestID = 'todo-form-title',
     submitTestID = 'todo-form-submit'
 }: TodoFormProps): ReactElement => {
-    const { t } = useTranslation(TODO_NAMESPACE);
+    const { t } = useTranslation('todo');
     const [title, setTitle] = useState(initialTitle);
     const [error, setError] = useState<string | undefined>();
 
@@ -43,7 +42,7 @@ export const TodoForm = ({
         const normalizedTitle = title.trim();
 
         if (!normalizedTitle) {
-            setError(t(TODO_COPY_KEYS.form.titleRequired));
+            setError(t('form.titleRequired'));
             return;
         }
 
@@ -56,10 +55,10 @@ export const TodoForm = ({
             <Input
                 autoFocus
                 testID={titleInputTestID}
-                label={t(TODO_COPY_KEYS.form.titleLabel)}
-                hint={t(TODO_COPY_KEYS.form.titleHint)}
+                label={t('form.titleLabel')}
+                hint={t('form.titleHint')}
                 value={title}
-                placeholder={t(TODO_COPY_KEYS.form.titlePlaceholder)}
+                placeholder={t('form.titlePlaceholder')}
                 keyboardType="default"
                 autoCapitalize="sentences"
                 autoCorrect
@@ -83,11 +82,7 @@ export const TodoForm = ({
                     gap: SPACING_TOKENS.sm
                 }}
             >
-                <Button
-                    label={t(TODO_COPY_KEYS.actions.cancel)}
-                    variant="secondary"
-                    onPress={onCancel}
-                />
+                <Button label={t('actions.cancel')} variant="secondary" onPress={onCancel} />
                 <Button label={submitLabel} testID={submitTestID} onPress={handleSubmit} />
             </View>
         </View>

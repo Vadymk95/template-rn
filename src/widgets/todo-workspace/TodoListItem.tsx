@@ -2,10 +2,10 @@ import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { TODO_COPY_KEYS, TODO_NAMESPACE, getTodoActionLabel } from '@/features/todo/constants';
-import type { TodoItemModel } from '@/features/todo/types';
-import { TodoDeleteButton } from '@/features/todo-delete/TodoDeleteButton';
-import { TodoToggleButton } from '@/features/todo-toggle/TodoToggleButton';
+import { getTodoActionLabel } from '@/features/todo/constants';
+import { TodoDeleteButton } from '@/features/todo/TodoDeleteButton';
+import { TodoToggleButton } from '@/features/todo/TodoToggleButton';
+import type { TodoItemModel } from '@/features/todo/useTodoWorkspace';
 import { SPACING_TOKENS, TYPOGRAPHY_TOKENS } from '@/shared/lib/theme/tokens';
 import { Button } from '@/shared/ui/Button/Button';
 import { Card } from '@/shared/ui/Card/Card';
@@ -26,7 +26,7 @@ export const TodoListItem = ({
     onToggleTodo,
     onDeleteTodo
 }: TodoListItemProps): ReactElement => {
-    const { t } = useTranslation(TODO_NAMESPACE);
+    const { t } = useTranslation('todo');
 
     return (
         <Card
@@ -62,21 +62,14 @@ export const TodoListItem = ({
                                 ? 'text-muted-foreground line-through'
                                 : 'text-foreground'
                         ].join(' ')}
-                        /*
-                         * A summary row, so the title is capped and ellipsised rather than allowed to
-                         * grow the card without bound. Nothing in this app limited title length, so a
-                         * long or unbroken one pushed every following row off the screen. The full text
-                         * is still reachable — the edit dialog shows it in a field.
-                         */
+                        // Capped: a long or unbroken title must not push the following rows off screen.
                         numberOfLines={TODO_TITLE_MAX_LINES}
                         ellipsizeMode="tail"
                     >
                         {todo.title}
                     </Text>
                     <Text className={TYPOGRAPHY_TOKENS.caption}>
-                        {todo.completed
-                            ? t(TODO_COPY_KEYS.status.completed)
-                            : t(TODO_COPY_KEYS.status.active)}
+                        {todo.completed ? t('status.completed') : t('status.active')}
                     </Text>
                 </View>
                 <TodoDeleteButton
@@ -93,13 +86,10 @@ export const TodoListItem = ({
                 }}
             >
                 <Button
-                    label={t(TODO_COPY_KEYS.actions.edit)}
+                    label={t('actions.edit')}
                     variant="secondary"
                     size="sm"
-                    accessibilityLabel={getTodoActionLabel(
-                        todo.title,
-                        t(TODO_COPY_KEYS.actions.edit)
-                    )}
+                    accessibilityLabel={getTodoActionLabel(todo.title, t('actions.edit'))}
                     onPress={() => {
                         onEditTodo(todo);
                     }}

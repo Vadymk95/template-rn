@@ -3,13 +3,15 @@ import { useEffect, type ReactElement } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { logger } from '@/lib/logger';
-import { ERROR_BOUNDARY_COPY } from '@/shared/lib/constants/errorBoundaryCopy';
 
-/**
- * Production-safe fallback for render errors surfaced by Expo Router.
- * Re-exported from `src/app/_layout.tsx` to replace the default stack-trace UI.
- * Copy is hardcoded (see `errorBoundaryCopy.ts`) — i18n may be the thing that failed.
- */
+// English in code: a render crash can coincide with i18n being unavailable.
+const ERROR_BOUNDARY_COPY = {
+    title: 'Something went wrong',
+    body: 'The app hit an unexpected error. Try again, or restart the app if the problem persists.',
+    retry: 'Try again'
+} as const;
+
+/** Fallback for render errors surfaced by Expo Router, re-exported from `src/app/_layout.tsx`. */
 export const ErrorBoundary = ({ error, retry }: ErrorBoundaryProps): ReactElement => {
     useEffect(() => {
         logger.error('[ErrorBoundary] Unhandled render error', error, {

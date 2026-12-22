@@ -1,8 +1,7 @@
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { TODO_COPY_KEYS, TODO_NAMESPACE } from '@/features/todo/constants';
-import { TodoForm } from '@/features/todo-create/TodoForm';
+import { TodoForm } from '@/features/todo/TodoForm';
 import { Dialog } from '@/shared/ui/Dialog/Dialog';
 import type { Todo } from '@/store/todo/types';
 
@@ -17,18 +16,18 @@ export const TodoEditDialog = ({
     onClose,
     onSaveTodo
 }: TodoEditDialogProps): ReactElement => {
-    const { t } = useTranslation(TODO_NAMESPACE);
+    const { t } = useTranslation('todo');
 
     return (
         <Dialog
             visible={todo !== null}
-            title={t(TODO_COPY_KEYS.dialogs.editTitle)}
-            description={t(TODO_COPY_KEYS.dialogs.editDescription)}
+            title={t('dialogs.edit.title')}
+            description={t('dialogs.edit.description')}
             onClose={onClose}
         >
             <TodoForm
                 initialTitle={todo?.title ?? ''}
-                submitLabel={t(TODO_COPY_KEYS.actions.saveSubmit)}
+                submitLabel={t('actions.saveSubmit')}
                 titleInputTestID="todo-edit-form-title"
                 submitTestID="todo-edit-form-submit"
                 onCancel={onClose}
