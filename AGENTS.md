@@ -6,14 +6,14 @@ This file is the only rule file. `CLAUDE.md` points here. Code is ground truth: 
 
 ## Commands
 
-The scripts of `package.json`; the obvious ones (`start`, `typecheck`, `lint`, `test`) are not listed. `npm run verify` is the one check: the pre-push hook and CI both run it, and CI then runs `npm run audit`.
+The scripts of `package.json`; the obvious ones (`start`, `typecheck`, `lint`, `test`) are not listed. `npm run verify` is the one check: the pre-push hook and CI both run it, and `npm run audit` as a step of its own.
 
 ```bash
 npm run prebuild       # expo prebuild --clean: regenerate ios/ and android/ from app.config.ts
 npm run fix            # eslint --fix, then prettier --write
 npm run test:scripts   # node --test over scripts/: native config guard, Tailwind scan, budget script
 npm run size           # one expo export of both platforms, Hermes bytes against scripts/bundle-budget.json
-npm run audit          # npm audit, production dependencies, high and critical; CI runs it, verify does not
+npm run audit          # npm audit, production dependencies, high and critical; the push hook and CI run it, verify does not
 npm run hooks:check    # fails when git would skip the hooks
 npm run prepare        # install the git hooks, once after cloning
 npm run doctor         # expo-doctor: dependencies match the SDK; not in verify
@@ -22,7 +22,7 @@ npm run verify         # hooks:check, typecheck, lint, format:check, test, test:
 
 Lint one path with `npx --no-install eslint <path>`, run one test file with `npm test -- <path>`, run a script from another folder with `npm --prefix <dir> run <script>`. Native flows: `maestro test .maestro` (a simulator or device; not in `verify`). The `i` and `a` keys: [Expo CLI](https://docs.expo.dev/more/expo-cli/).
 
-Hooks: `pre-commit` runs lint-staged (autofix of staged files), `commit-msg` runs commitlint, `pre-push` runs `verify` and then gitleaks over the pushed commits when it is installed. CI (`.github/workflows/ci.yml`) has two jobs, `verify` (the script, then the audit) and `secrets`, both required by `.github/ruleset.json`.
+Hooks: `pre-commit` runs lint-staged (autofix of staged files), `commit-msg` runs commitlint, `pre-push` runs the audit, `verify` and then gitleaks over the pushed commits when it is installed. CI (`.github/workflows/ci.yml`) has two jobs, `verify` (the script, then the audit) and `secrets`, both required by `.github/ruleset.json`.
 
 ## Tree and import rules
 
