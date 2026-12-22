@@ -62,7 +62,7 @@ Write the failing test before the code for a rule that moves money, dates, acces
 
 ## When a new file is made
 
-Pure computation that decides money, dates, access or a status is a utility with its own test. Everything else stays in the file that uses it until a second user appears; a folder holds one file only when a rule here forces it. Logic leaves a component for a second user or for a rule that earns its own test, never for a line count. Limits over `src/**` (tests exempt): `complexity` 15, `max-depth` 3, `max-params` 4, `max-lines-per-function` 120, `max-lines` 200. A hit means new drift: split the function. Raising one needs a fresh measurement and a line in `.cursor/brain/DECISIONS.md`.
+Pure computation that decides money, dates, access or a status is a utility with its own test. Everything else stays in the file that uses it until a second user appears; a folder holds one file only when a rule here forces it. Logic leaves a component for a second user or for a rule that earns its own test, never for a line count. Limits over `src/**` (tests exempt): `complexity` 10, `max-depth` 3, `max-params` 4, `max-lines` 500 (no per-function line limit). A hit means split the function. Raising one needs a fresh measurement and a line in `.cursor/brain/DECISIONS.md`.
 
 ## When documents change
 

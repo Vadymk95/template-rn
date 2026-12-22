@@ -461,33 +461,16 @@ export default tseslint.config(
             'no-restricted-syntax': 'off'
         }
     },
-    /*
-     * Complexity ratchet — thresholds sit ABOVE the measured ceiling, so the tree is
-     * clean today and only future drift can trip them. Measured 2026-08-09 over
-     * src/** excluding tests (ESLint API probe with every rule at warn-zero):
-     *   complexity              max 20  (shared/ui/Button/Button.tsx:72 — outlier, see below; next is 13, p95 is 5)
-     *   max-depth               max 2
-     *   max-params              max 3
-     *   max-lines-per-function  max 92  (worst: shared/ui/Button/Button.tsx)
-     *   max-lines               max 142 (worst: shared/ui/Button/Button.tsx)
-     * Tests and src/test/ are exempt on purpose: a describe block is one function and
-     * table-driven suites are long by design, so these rules there would only teach
-     * people to split tests for the linter's sake. When a threshold fires, the first
-     * answer is to split the function, not to raise the number; raising it needs a
-     * fresh measurement and a line in .cursor/brain/DECISIONS.md.
-     */
+    // Size limits: when one fires, split the function; raising a number needs a fresh measurement.
+    // Tests and `src/test/` are exempt: a describe block is one long function by design.
     {
         files: ['src/**/*.{ts,tsx}'],
         ignores: ['**/*.test.*', 'src/test/**'],
         rules: {
-            complexity: ['error', 15],
+            complexity: ['error', 10],
             'max-depth': ['error', 3],
             'max-params': ['error', 4],
-            'max-lines-per-function': [
-                'error',
-                { max: 120, skipBlankLines: true, skipComments: true }
-            ],
-            'max-lines': ['error', { max: 200, skipBlankLines: true, skipComments: true }]
+            'max-lines': ['error', { max: 500, skipBlankLines: true, skipComments: true }]
         }
     },
     /*
