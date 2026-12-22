@@ -21,6 +21,23 @@ interface InputProps extends Omit<TextInputProps, 'style'> {
     inputClassName?: string;
 }
 
+interface HelperTextProps {
+    text: string | undefined;
+    hasError: boolean;
+}
+
+const HelperText = ({ text, hasError }: HelperTextProps): ReactElement | null =>
+    text ? (
+        <Text
+            accessibilityLiveRegion={hasError ? 'polite' : undefined}
+            // The size only: the caption token carries its own colour, and on web two
+            // colour classes on one node are settled by stylesheet order, not by this list.
+            className={cn('text-xs', hasError ? 'text-destructive' : 'text-muted-foreground')}
+        >
+            {text}
+        </Text>
+    ) : null;
+
 export const Input = forwardRef<TextInputInstance, InputProps>(
     (
         {
@@ -74,19 +91,7 @@ export const Input = forwardRef<TextInputInstance, InputProps>(
                     />
                     {trailingAccessory ? <View>{trailingAccessory}</View> : null}
                 </View>
-                {helperText ? (
-                    <Text
-                        accessibilityLiveRegion={hasError ? 'polite' : undefined}
-                        // The size only: the caption token carries its own colour, and on web two
-                        // colour classes on one node are settled by stylesheet order, not by this list.
-                        className={cn(
-                            'text-xs',
-                            hasError ? 'text-destructive' : 'text-muted-foreground'
-                        )}
-                    >
-                        {helperText}
-                    </Text>
-                ) : null}
+                <HelperText text={helperText} hasError={hasError} />
             </View>
         );
     }
