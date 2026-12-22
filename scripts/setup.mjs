@@ -1,10 +1,14 @@
 // One-off setup of a new project: npm run setup -- --name my-app --title "My App" --id com.example.myapp
 // Renames the package, the slug, the URL scheme, the display title, the bundle id (also the Android
-// package) and the first heading of README.md and AGENTS.md, installs the git hooks (`.npmrc` turns
-// install scripts off), then deletes itself. Refuses a dirty tree. The icon and splash images are not its job.
+// package) and the first heading of README.md and AGENTS.md, cuts the template's opening from README.md,
+// installs the git hooks (`.npmrc` turns install scripts off), then deletes itself. Refuses a dirty tree.
+// The icon and splash images are not its job.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
+
+// README.md holds the template's own opening between these two marks; setup cuts it, marks included.
+const [OPENING_START, OPENING_END] = ['<!-- template:start -->', '<!-- template:end -->'];
 
 const fail = (message) => {
     console.error(`setup: ${message}`);
@@ -44,6 +48,8 @@ const spots = [
     ['app.config.ts', "slug: 'template-rn'", `slug: '${name}'`, 1],
     ['app.config.ts', "scheme: 'templatern'", `scheme: '${name.replaceAll('-', '')}'`, 1],
     ['README.md', '# template-rn\n', `# ${title}\n`, 1],
+    ['README.md', OPENING_START, OPENING_START, 1],
+    ['README.md', OPENING_END, OPENING_END, 1],
     ['AGENTS.md', '# template-rn ', `# ${name} `, 1]
 ];
 for (const [file, from, , count] of spots) {
@@ -51,11 +57,16 @@ for (const [file, from, , count] of spots) {
     if (found !== count)
         fail(`${file} holds ${String(found)} of ${from}, expected ${String(count)}`);
 }
+if (read('README.md').indexOf(OPENING_START) > read('README.md').indexOf(OPENING_END)) {
+    fail('README.md holds the end mark before the start mark');
+}
 for (const [file, from, to] of spots)
     files.set(
         file,
         read(file).replaceAll(from, () => to)
     );
+const [before, rest] = read('README.md').split(OPENING_START);
+files.set('README.md', before + rest.split(OPENING_END)[1].trimStart());
 for (const [file, text] of files) writeFileSync(file, text);
 
 execFileSync('npm', ['run', 'prepare'], { stdio: 'inherit' });

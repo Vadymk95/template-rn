@@ -1,12 +1,10 @@
 # template-rn
 
+<!-- template:start -->
+
+A React Native + Expo SDK 58 starter with Expo Router, strict TypeScript, NativeWind, Zustand, TanStack Query, i18next and Jest. No vendor auth, analytics or crash reporting: pick those per product.
+
 Press **Use this template**, then choose **Private**. Do not press Fork: a fork of a public repository is always public.
-
-A React Native + Expo SDK 58 starter with Expo Router, strict TypeScript, NativeWind, Zustand, TanStack Query, i18next and Jest. No vendor auth, analytics or crash reporting: pick those per product. One command, `npm run verify`, runs the checks, at push and in CI; CI also audits the dependencies.
-
-## Start a project
-
-Needs Node 24.15+ (`nvm use` reads `.nvmrc`), npm 11.10+ and git. gitleaks is optional locally: the push hook scans with it when it is installed, CI always does. To run the app, start `npm start` and press `i` for the iOS Simulator or `a` for the Android Emulator ([set up your environment](https://docs.expo.dev/get-started/set-up-your-environment/)).
 
 1. Clone your new repository and run:
 
@@ -16,9 +14,15 @@ Needs Node 24.15+ (`nvm use` reads `.nvmrc`), npm 11.10+ and git. gitleaks is op
 
     `--id` is a reverse domain you own: it becomes the iOS bundle identifier and the Android package. Setup rewrites the package name, slug, URL scheme, display title and identifiers in `app.config.ts` and the package name, installs the git hooks (`.npmrc` turns install scripts off, so `npm install` alone installs none), then deletes itself. It refuses a dirty working tree. Review `git diff`, then commit.
 
-2. Enable Actions: open the Actions tab of your repository and switch workflows on if GitHub asks.
-3. Open a first pull request and merge it once both checks, `verify` and `secrets`, have reported. A required check that never reported stays Pending, so the ruleset comes after this step, not before.
-4. Import the ruleset from `.github/ruleset.json`: Settings, Rules, Rulesets, New ruleset, Import a ruleset. Or with the GitHub CLI:
+<!-- template:end -->
+
+Needs Node 24.15+ (`nvm use` reads `.nvmrc`), npm 11.10+ and git. gitleaks is optional locally: the push hook scans with it when it is installed, CI always does. To run the app, start `npm start` and press `i` for the iOS Simulator or `a` for the Android Emulator ([set up your environment](https://docs.expo.dev/get-started/set-up-your-environment/)). One command, `npm run verify`, runs the checks, at push and in CI; CI also audits the dependencies.
+
+## After setup
+
+1. Enable Actions: open the Actions tab of your repository and switch workflows on if GitHub asks.
+2. Open a first pull request and merge it once both checks, `verify` and `secrets`, have reported. A required check that never reported stays Pending, so the ruleset comes after this step, not before.
+3. Import the ruleset from `.github/ruleset.json`: Settings, Rules, Rulesets, New ruleset, Import a ruleset. Or with the GitHub CLI:
 
     ```bash
     gh api --method POST repos/OWNER/REPO/rulesets --input .github/ruleset.json
@@ -31,7 +35,7 @@ Needs Node 24.15+ (`nvm use` reads `.nvmrc`), npm 11.10+ and git. gitleaks is op
 - **Icons**: replace the placeholder images `assets/icon.png`, `assets/splash.png` and `assets/adaptive-icon.png`. `app.config.ts` points at them.
 - **EAS**: for EAS Build or Update, create the project (`eas init`, [docs](https://docs.expo.dev/tutorial/eas/configure-development-build/)), set `EAS_PROJECT_ID` in your CI secrets and local `.env`, and check `eas.json`: it has the profiles `development`, `preview` and `production`. Without `EAS_PROJECT_ID`, `app.config.ts` leaves out `extra.eas` and `updates.url`.
 - **Licence**: MIT is fine for an open-source project. For a closed app delete `LICENSE` and set `"license": "UNLICENSED"` in `package.json`.
-- **Demo**: the Todo tab, its tests and the start-guide tab are example code. Replace them with your first screens, and the copy in `src/shared/locales/` with them. `.maestro/*.yaml` names the demo's copy, so rewrite or delete the flows with it.
+- **Demo**: the Todo tab, its tests and the start-guide tab are example code. Replace them with your first screens, and the copy in `src/shared/locales/` with them. `src/test/app/appRoutes.test.tsx` and `.maestro/*.yaml` name the demo's copy, so rewrite or delete them with it.
 - **Bundle limit**: once your own bundle shape settles, set the limits in `scripts/bundle-budget.json` to the measured size (`npm run size` prints it) plus at most 5%, whole KB.
 - **Layout**: keep the app at the git root. `npm run hooks:check` refuses to run from a subfolder.
 
@@ -45,7 +49,7 @@ npm run verify       # the whole check
 maestro test .maestro   # native flows; set MAESTRO_APP_ID to your bundle id; not part of verify
 ```
 
-`npm run verify` is the one check; its steps are the script in `package.json`. CI then runs `npm run audit`. The other scripts are in `package.json`. Hooks: lint-staged on commit, commitlint on the message, `verify` on push. `ios/` and `android/` are generated by `npm run prebuild` and never committed.
+The steps of `verify` and the other scripts are in `package.json`. Hooks: lint-staged on commit, commitlint on the message, `verify` on push. `ios/` and `android/` are generated by `npm run prebuild` and never committed.
 
 ## Configuration
 
