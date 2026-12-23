@@ -16,7 +16,7 @@ Press **Use this template**, then choose **Private**. Do not press Fork: a fork 
 
 <!-- template:end -->
 
-Needs Node 24.15+ (`nvm use` reads `.nvmrc`), npm 11.10+ and git. gitleaks is optional locally: the push hook scans with it when it is installed, CI always does. To run the app, start `npm start` and press `i` for the iOS Simulator or `a` for the Android Emulator ([set up your environment](https://docs.expo.dev/get-started/set-up-your-environment/)). One command, `npm run verify`, runs the checks, at push and in CI; CI also audits the dependencies.
+Needs Node 24.15+ (`nvm use` reads `.nvmrc`), npm 11.10+ and git. gitleaks is optional locally: the push hook scans with it when it is installed, CI always does. To run the app, start `npm start` and press `i` for the iOS Simulator or `a` for the Android Emulator ([set up your environment](https://docs.expo.dev/get-started/set-up-your-environment/)). One command, `npm run verify`, runs the checks, at push and in CI; both also audit the dependencies that ship.
 
 ## After setup
 

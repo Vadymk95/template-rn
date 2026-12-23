@@ -4,7 +4,7 @@ name: CI
 # own. Two jobs, both required by .github/ruleset.json, neither with an `if`: a skipped job reports
 # success, so a condition on a required check is a hole.
 #   verify:  the same `npm run verify` the pre-push hook runs (it includes the Hermes bundle budget),
-#            then the dependency audit, which a push does not wait for.
+#            then the dependency audit, which the push hook runs too.
 #   secrets: gitleaks over the whole history.
 
 on:
